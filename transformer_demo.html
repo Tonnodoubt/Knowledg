@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transformer Encoder 可视化演示</title>
+  <link rel="stylesheet" href="./css/transformer_demo.css">
+  <link rel="stylesheet" href="./css/dark_mode.css">
+  <link rel="stylesheet" href="./css/sidebar.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/tour.css">
+</head>
+<body>
+  <!-- 侧边导航 -->
+  <nav class="sidebar" id="sidebarNav"></nav>
+
+  <!-- 顶部工具栏 -->
+  <div class="toolbar">
+    <button id="darkModeToggle" class="toolbar-btn" title="切换深色模式" aria-label="切换深色模式">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+    <button id="langSwitch" class="toolbar-btn" title="切换语言">EN</button>
+    <button id="tourBtn" class="toolbar-btn" title="开始引导">?</button>
+    <button id="exportBtn" class="toolbar-btn" title="导出数据">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+    </button>
+    <button id="quizBtn" class="toolbar-btn" title="测验模式">Quiz</button>
+  </div>
+
+  <div class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">一页看懂 Encoder</p>
+        <h1>Transformer Encoder 过程可视化</h1>
+        <p class="lead">输入一句话，程序用更完整的步骤展示编码器：分词、Embedding 查表、位置编码（正弦/余弦）、QKV、打分、softmax、残差、前馈网络。支持多头注意力展示。</p>
+        <div class="input-row">
+          <input id="inputText" type="text" value="i love you" aria-label="输入句子">
+          <button id="runBtn" type="button">演示</button>
+        </div>
+        <div class="chip-row">
+          <button class="chip" type="button" data-value="i love you">i love you</button>
+          <button class="chip" type="button" data-value="machine learning is fun">machine learning is fun</button>
+          <button class="chip" type="button" data-value="你好 世界">你好 世界</button>
+          <button class="chip" type="button" data-value="the cat sat on mat">the cat sat on mat</button>
+          <button class="chip" type="button" data-value="transformers are powerful">transformers are powerful</button>
+        </div>
+        <p class="hint" id="inputHint">最多 6 个词，空格分词。</p>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="stack-card"></div>
+        <div class="stack-card"></div>
+        <div class="stack-card"></div>
+        <div class="flow-line"></div>
+        <div class="flow-line"></div>
+      </div>
+    </header>
+
+    <section class="summary" id="summary"></section>
+
+    <section class="explain">
+      <div class="section-title">术语速记</div>
+      <div class="explain-grid">
+        <div class="explain-card">
+          <h3>Token</h3>
+          <p>一句话拆成词。每个词是一个 token。</p>
+        </div>
+        <div class="explain-card">
+          <h3>Embedding</h3>
+          <p>把 token 变成数字向量，方便计算。</p>
+        </div>
+        <div class="explain-card">
+          <h3>位置编码</h3>
+          <p>告诉模型词的位置，避免顺序信息丢失。</p>
+        </div>
+        <div class="explain-card">
+          <h3>Q / K / V</h3>
+          <p>Q 用来提问，K 用来被匹配，V 是要汇总的内容。</p>
+        </div>
+        <div class="explain-card">
+          <h3>权重矩阵 Wq/Wk/Wv</h3>
+          <p>可训练参数，把输入向量变成 Q/K/V。</p>
+        </div>
+        <div class="explain-card">
+          <h3>多头注意力</h3>
+          <p>多个头并行计算，关注不同的语义关系。</p>
+        </div>
+        <div class="explain-card">
+          <h3>残差 + LayerNorm</h3>
+          <p>把原输入加回来再归一化，训练更稳定。</p>
+        </div>
+        <div class="explain-card">
+          <h3>FFN</h3>
+          <p>对每个 token 做相同的两层小网络，增强表达。</p>
+        </div>
+      </div>
+      <details class="formula">
+        <summary>想看公式？</summary>
+        <div class="formula-grid">
+          <div class="formula-item">
+            <div class="formula-label">位置编码</div>
+            <code class="formula-code">PE(pos,2i)=sin(pos/10000^{2i/d})</code>
+            <code class="formula-code">PE(pos,2i+1)=cos(pos/10000^{2i/d})</code>
+          </div>
+          <div class="formula-item">
+            <div class="formula-label">打分</div>
+            <code class="formula-code">score = (Q · K) / √d</code>
+          </div>
+          <div class="formula-item">
+            <div class="formula-label">权重</div>
+            <code class="formula-code">attn = softmax(score)</code>
+          </div>
+          <div class="formula-item">
+            <div class="formula-label">加权求和</div>
+            <code class="formula-code">out = Σ(attn * V)</code>
+          </div>
+          <div class="formula-item">
+            <div class="formula-label">多头注意力</div>
+            <code class="formula-code">MultiHead = Concat(head₁...headₕ)W⁰</code>
+          </div>
+          <div class="formula-item">
+            <div class="formula-label">残差归一化</div>
+            <code class="formula-code">y = LayerNorm(out + input)</code>
+          </div>
+          <div class="formula-item">
+            <div class="formula-label">前馈网络</div>
+            <code class="formula-code">FFN(x) = W2 · ReLU(W1 · x)</code>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="steps">
+      <article class="step-card" style="--delay: 0.05s;">
+        <div class="step-head">
+          <span class="step-index">1</span>
+          <h2>分词 (Tokenize)</h2>
+        </div>
+        <p class="step-desc">按空格拆成词。每个词变成一个"token"。</p>
+        <div class="step-body" id="tokenList"></div>
+      </article>
+
+      <article class="step-card" style="--delay: 0.12s;">
+        <div class="step-head">
+          <span class="step-index">2</span>
+          <h2>Embedding 查表 (Token → 向量)</h2>
+        </div>
+        <p class="step-desc">每个 token 在"Embedding 矩阵"里有一行。找到它的行，就得到了 n 维向量。</p>
+        <div class="step-body">
+          <div class="lookup-panel">
+            <div class="lookup-column">
+              <div class="matrix-label">词表 (本句)</div>
+              <div id="embedTokenList" class="token-list"></div>
+              <div class="lookup-note">点击词，选择它的行。</div>
+            </div>
+            <div class="lookup-column">
+              <div class="matrix-label">Embedding 矩阵</div>
+              <div id="embedMatrix"></div>
+            </div>
+            <div class="lookup-column">
+              <div class="matrix-label">选中的向量</div>
+              <div id="embedVector"></div>
+            </div>
+          </div>
+          <div class="mini-note">Embedding 的本质就是查表：token 的索引 → 对应的向量。</div>
+        </div>
+      </article>
+
+      <article class="step-card" style="--delay: 0.19s;">
+        <div class="step-head">
+          <span class="step-index">3</span>
+          <h2>词向量 + 位置</h2>
+        </div>
+        <p class="step-desc">每个 token 的向量再加上位置编码（论文里的正弦/余弦），告诉模型"第几个词"。</p>
+        <div class="step-body">
+          <div class="pos-panel">
+            <div class="pos-controls">
+              <div class="matrix-label">选择 token（位置）</div>
+              <div id="posTokenList" class="token-list"></div>
+              <div class="lookup-note">位置从 0 开始，pos=0,1,2...</div>
+            </div>
+            <div class="pos-grid">
+              <div class="pos-block">
+                <div class="pos-title">Embedding 向量 e</div>
+                <div id="posEmbedVec"></div>
+              </div>
+              <div class="pos-operator">+</div>
+              <div class="pos-block">
+                <div class="pos-title">位置编码 p(pos)</div>
+                <div id="posEncVec"></div>
+                <div class="pos-formula">
+                  <div>PE(pos,2i)=sin(pos/10000^{2i/d})</div>
+                  <div>PE(pos,2i+1)=cos(pos/10000^{2i/d})</div>
+                </div>
+              </div>
+              <div class="pos-operator">=</div>
+              <div class="pos-block">
+                <div class="pos-title">相加后 E+P</div>
+                <div id="posSumVec"></div>
+              </div>
+            </div>
+            <div class="pos-equation" id="posEquation"></div>
+          </div>
+          <div id="embedTable"></div>
+        </div>
+      </article>
+
+      <article class="step-card" style="--delay: 0.26s;">
+        <div class="step-head">
+          <span class="step-index">4</span>
+          <h2>自注意力 (Q / K / V)</h2>
+        </div>
+        <p class="step-desc">每个 token 生成查询 Q、键 K、值 V。支持多头注意力，不同头关注不同语义。</p>
+        <div class="mini-note">
+          <strong>多头注意力：</strong>选择不同的 Head 查看各头的注意力分布。
+          <div id="headSelector" class="head-selector"></div>
+        </div>
+        <div class="step-body" id="qkvTable"></div>
+      </article>
+
+      <article class="step-card" style="--delay: 0.33s;">
+        <div class="step-head">
+          <span class="step-index">5</span>
+          <h2>Q/K/V 的矩阵乘法过程</h2>
+        </div>
+        <p class="step-desc">选一个词，看看它的输入向量如何乘上 Wq/Wk/Wv，得到 Q/K/V。</p>
+        <div class="step-body">
+          <div class="matrix-panel">
+            <div class="matrix-controls">
+              <div class="matrix-control">
+                <div class="matrix-label">选择 token</div>
+                <div id="matTokenList" class="token-list"></div>
+              </div>
+              <div class="matrix-control">
+                <div class="matrix-label">选择类型</div>
+                <div class="qkv-toggle">
+                  <button class="qkv-btn" type="button" data-type="Q">Q</button>
+                  <button class="qkv-btn" type="button" data-type="K">K</button>
+                  <button class="qkv-btn" type="button" data-type="V">V</button>
+                </div>
+              </div>
+            </div>
+            <div class="matrix-note">W × X：权重矩阵乘以输入列向量。</div>
+            <div class="matrix-view">
+              <div class="matrix-block">
+                <div class="matrix-title" id="matWeightTitle">权重矩阵 Wq</div>
+                <div id="matWeight"></div>
+              </div>
+              <div class="matrix-operator">×</div>
+              <div class="matrix-block">
+                <div class="matrix-title">输入向量 X (E+P)</div>
+                <div id="matInput"></div>
+              </div>
+              <div class="matrix-operator">=</div>
+              <div class="matrix-block">
+                <div class="matrix-title" id="matOutputTitle">输出向量 Q</div>
+                <div id="matOutput"></div>
+              </div>
+            </div>
+            <div class="matrix-formula" id="matFormula"></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" style="--delay: 0.40s;">
+        <div class="step-head">
+          <span class="step-index">6</span>
+          <h2>注意力打分 (Q · Kᵀ / √d)</h2>
+        </div>
+        <p class="step-desc">每个 Q 和所有 K 计算相似度，得到原始分数。每个头有不同的注意力模式。</p>
+        <div class="step-body" id="scoreMatrix"></div>
+        <div class="legend">
+          <span class="legend-dot pos"></span>正相关
+          <span class="legend-dot neg"></span>负相关
+        </div>
+      </article>
+
+      <article class="step-card" style="--delay: 0.47s;">
+        <div class="step-head">
+          <span class="step-index">7</span>
+          <h2>Softmax 权重</h2>
+        </div>
+        <p class="step-desc">相似度经过 softmax，得到每个词关注其它词的比例。颜色越深，关注度越高。</p>
+        <div class="step-body" id="attentionMatrix"></div>
+        <div class="legend">
+          <span class="legend-dot pos"></span>
+          颜色越深表示关注越多。
+        </div>
+      </article>
+
+      <article class="step-card" style="--delay: 0.54s;">
+        <div class="step-head">
+          <span class="step-index">8</span>
+          <h2>残差连接 + LayerNorm + FFN</h2>
+        </div>
+        <p class="step-desc">把注意力结果加回输入（残差连接），再做归一化，然后送入前馈网络，得到最终输出。</p>
+
+        <!-- 残差连接可视化 -->
+        <div class="residual-flow">
+          <div class="residual-block">
+            <div class="residual-label">输入 X</div>
+            <div class="residual-arrow">↓</div>
+          </div>
+          <div class="residual-block">
+            <div class="residual-label">注意力输出</div>
+            <div class="residual-arrow">↓</div>
+          </div>
+          <div class="residual-skip">⟵ 残差连接 ⟶</div>
+          <div class="residual-block">
+            <div class="residual-label">X + Attention</div>
+            <div class="residual-arrow">↓</div>
+          </div>
+          <div class="residual-block">
+            <div class="residual-label">LayerNorm</div>
+            <div class="residual-arrow">↓</div>
+          </div>
+          <div class="residual-block">
+            <div class="residual-label">FFN</div>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <div class="stage">
+            <div class="stage-title">加权求和 (Attn Out)</div>
+            <div id="attnOutputTable"></div>
+          </div>
+          <div class="stage">
+            <div class="stage-title">残差 + LayerNorm</div>
+            <div id="normTable"></div>
+          </div>
+          <div class="stage">
+            <div class="stage-title">前馈网络输出 (FFN)</div>
+            <div id="ffnTable"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Encoder 层堆叠示意 -->
+    <section class="layer-stack">
+      <h2>Encoder 层堆叠</h2>
+      <p class="step-desc">实际 Transformer 由多个相同的 Encoder 层堆叠而成，每层都会重复上述过程。</p>
+      <div class="layer-diagram">
+        <div class="encoder-layer">Layer 1: Self-Attention → Add&Norm → FFN → Add&Norm</div>
+        <div class="layer-arrow">↓</div>
+        <div class="encoder-layer">Layer 2: Self-Attention → Add&Norm → FFN → Add&Norm</div>
+        <div class="layer-arrow">↓</div>
+        <div class="encoder-layer encoder-output">输出向量</div>
+      </div>
+    </section>
+
+    <!-- Encoder 输出总结 -->
+    <section class="output-summary" id="outputSummary">
+      <h2>Encoder 输出总结</h2>
+      <p class="step-desc">经过以上所有步骤，每个 token 最终得到一个融合了上下文信息的向量。</p>
+
+      <div class="summary-content">
+        <div class="summary-block">
+          <h3>最终输出矩阵</h3>
+          <div class="output-matrix-viz">
+            <div class="matrix-representation">
+              <div class="matrix-shape">
+                <span class="shape-label">输出矩阵</span>
+                <span class="shape-dim">n × d</span>
+                <span class="shape-desc">（n = token数，d = 向量维度）</span>
+              </div>
+            </div>
+            <div id="outputMatrixTable"></div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <h3>输出向量包含的信息</h3>
+          <div class="info-cards">
+            <div class="info-card">
+              <div class="info-icon">📝</div>
+              <div class="info-content">
+                <h4>词义信息 (Semantic)</h4>
+                <p>来自 Embedding，表示 token 的基本含义。如 "love" 和 "like" 的向量会相近。</p>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">📍</div>
+              <div class="info-content">
+                <h4>位置信息 (Positional)</h4>
+                <p>来自位置编码，表示 token 在句子中的位置。"I love you" 中 "I" 和 "you" 因位置不同而区分。</p>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">🔗</div>
+              <div class="info-content">
+                <h4>上下文信息 (Contextual)</h4>
+                <p>来自自注意力，融合了其他 token 的信息。"bank" 在 "river bank" 和 "bank account" 中会有不同的表示。</p>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="info-icon">🔄</div>
+              <div class="info-content">
+                <h4>非线性变换 (Non-linear)</h4>
+                <p>来自 FFN 和激活函数，增强了模型的表达能力，能学习更复杂的特征。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <h3>信息流动示意</h3>
+          <div class="info-flow">
+            <div class="flow-step">
+              <div class="flow-box">Token</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">Embedding</div>
+              <div class="flow-desc">词的初始表示</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-box">+ Position</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">E + P</div>
+              <div class="flow-desc">加入位置信息</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-box">Self-Attention</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">Attn Output</div>
+              <div class="flow-desc">融合上下文</div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-box">FFN</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box highlight">Final Output</div>
+              <div class="flow-desc">非线性增强</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <h3>这些输出向量有什么用？</h3>
+          <div class="usage-list">
+            <div class="usage-item">
+              <strong>分类任务：</strong>取 [CLS] token 或平均池化，接全连接层做分类（如情感分析）。
+            </div>
+            <div class="usage-item">
+              <strong>序列标注：</strong>每个 token 的输出用于命名实体识别、词性标注等。
+            </div>
+            <div class="usage-item">
+              <strong>问答系统：</strong>作为 Decoder 的输入，生成答案。
+            </div>
+            <div class="usage-item">
+              <strong>文本相似度：</strong>比较两个句子的输出向量，计算相似度。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./js/transformer_demo.standalone.js"></script>
+</body>
+</html>

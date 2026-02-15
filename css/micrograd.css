@@ -1,0 +1,1012 @@
+/**
+ * Micrograd CSS 样式
+ */
+
+:root {
+  --paper: #fdf8ef;
+  --paper-2: #f7efe1;
+  --ink: #1f2a2e;
+  --muted: #5b6568;
+  --accent: #0b8f7b;
+  --accent-2: #e76f51;
+  --card: #ffffff;
+  --shadow: rgba(16, 25, 28, 0.12);
+  --code-bg: #1e1e1e;
+  --code-text: #d4d4d4;
+  --grad-color: #e74c3c;
+  --forward-color: #3498db;
+  --backward-color: #e74c3c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 20%, rgba(231, 111, 81, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 0%, rgba(11, 143, 123, 0.18), transparent 50%),
+    linear-gradient(135deg, var(--paper), var(--paper-2));
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.hero-copy h1 {
+  font-size: 2.5rem;
+  margin: 8px 0 16px;
+}
+
+.eyebrow {
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+}
+
+.lead {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 600px;
+  margin: 0 auto 20px;
+}
+
+.lead .highlight {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hero-links {
+  margin-top: 16px;
+}
+
+.link-btn {
+  display: inline-block;
+  padding: 10px 20px;
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 10px;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+.link-btn:hover {
+  transform: translateY(-2px);
+}
+
+/* 概念卡片 */
+.concepts {
+  margin-bottom: 40px;
+}
+
+.concepts h2 {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.concept-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 12px 24px -16px var(--shadow);
+  transition: transform 0.2s ease;
+}
+
+.concept-card:hover {
+  transform: translateY(-4px);
+}
+
+.concept-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.concept-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.concept-card p {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.code-block {
+  display: block;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: 'SFMono-Regular', monospace;
+  font-size: 0.85rem;
+}
+
+/* 演示区域 */
+.demo-section {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 16px 32px -20px var(--shadow);
+}
+
+.demo-section h2 {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+
+.demo-desc {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* 控制面板 */
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: rgba(31, 42, 46, 0.03);
+  border-radius: 12px;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-group label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.control-group input,
+.control-group select {
+  padding: 8px 12px;
+  border: 2px solid rgba(31, 42, 46, 0.1);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  width: 80px;
+}
+
+.control-group input:focus,
+.control-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.primary-btn {
+  padding: 12px 24px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.primary-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px -8px rgba(11, 143, 123, 0.5);
+}
+
+.primary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.secondary-btn {
+  padding: 12px 24px;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid rgba(31, 42, 46, 0.2);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.secondary-btn:hover {
+  border-color: var(--accent-2);
+  color: var(--accent-2);
+}
+
+/* 计算图容器 */
+.graph-container {
+  min-height: 300px;
+  background: rgba(31, 42, 46, 0.02);
+  border-radius: 16px;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.graph-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+/* 计算图节点 */
+.graph-svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.graph-node {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.graph-node:hover {
+  transform: scale(1.05);
+}
+
+.node-circle {
+  fill: var(--card);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.node-circle.input {
+  stroke: var(--forward-color);
+}
+
+.node-circle.output {
+  stroke: var(--accent-2);
+}
+
+.node-circle.grad-highlight {
+  fill: rgba(231, 76, 60, 0.1);
+  stroke: var(--grad-color);
+  stroke-width: 3;
+}
+
+.node-text {
+  font-family: 'SFMono-Regular', monospace;
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.node-label {
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.node-grad {
+  font-size: 10px;
+  fill: var(--grad-color);
+  font-weight: bold;
+}
+
+.graph-edge {
+  stroke: var(--muted);
+  stroke-width: 2;
+  fill: none;
+}
+
+.graph-edge.active {
+  stroke: var(--backward-color);
+  stroke-width: 3;
+}
+
+/* 代码显示 */
+.code-display {
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--code-bg);
+  border-radius: 12px;
+}
+
+.code-display h4 {
+  margin: 0 0 12px;
+  color: #888;
+  font-size: 0.9rem;
+}
+
+.code-display pre {
+  margin: 0;
+  color: var(--code-text);
+  font-family: 'SFMono-Regular', monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+/* 梯度解释 */
+.gradient-explanation {
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(231, 76, 60, 0.05);
+  border-radius: 12px;
+  border-left: 4px solid var(--grad-color);
+}
+
+.gradient-explanation h4 {
+  margin: 0 0 8px;
+  color: var(--grad-color);
+}
+
+.explanation-content {
+  font-size: 0.9rem;
+}
+
+.formula {
+  margin-top: 8px;
+  padding: 8px 12px;
+  background: var(--code-bg);
+  color: var(--code-text);
+  border-radius: 8px;
+  font-family: 'SFMono-Regular', monospace;
+}
+
+/* 神经元演示 */
+.neuron-demo {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+}
+
+.neuron-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-group label {
+  width: 80px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.input-group input[type="range"] {
+  flex: 1;
+  cursor: pointer;
+}
+
+.input-group span {
+  width: 40px;
+  text-align: right;
+  font-family: 'SFMono-Regular', monospace;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.neuron-visualization {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(31, 42, 46, 0.02);
+  border-radius: 16px;
+}
+
+.neuron-svg {
+  max-width: 100%;
+}
+
+.neuron-formula {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 16px;
+  background: rgba(11, 143, 123, 0.05);
+  border-radius: 12px;
+}
+
+.formula-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formula-line span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.formula-line code {
+  font-family: 'SFMono-Regular', monospace;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+/* 训练演示 */
+.training-demo {
+  display: grid;
+  gap: 20px;
+}
+
+.training-controls {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(31, 42, 46, 0.03);
+  border-radius: 12px;
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.control-row label {
+  width: 100px;
+  font-weight: 700;
+}
+
+.control-row input[type="range"] {
+  flex: 1;
+  max-width: 200px;
+}
+
+.control-row span {
+  width: 50px;
+  font-family: 'SFMono-Regular', monospace;
+  color: var(--accent);
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.training-progress {
+  display: flex;
+  gap: 32px;
+  padding: 16px;
+  background: rgba(11, 143, 123, 0.05);
+  border-radius: 12px;
+}
+
+.progress-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.progress-item strong {
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.loss-chart-container {
+  padding: 16px;
+  background: rgba(31, 42, 46, 0.02);
+  border-radius: 12px;
+}
+
+.loss-chart-container h4 {
+  margin: 0 0 12px;
+}
+
+#lossChart {
+  width: 100%;
+  max-width: 600px;
+  background: var(--card);
+  border-radius: 8px;
+}
+
+.prediction-table {
+  overflow-x: auto;
+}
+
+.prediction-table h4 {
+  margin: 0 0 12px;
+}
+
+.prediction-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.prediction-table th,
+.prediction-table td {
+  padding: 12px 16px;
+  text-align: center;
+  border-bottom: 1px solid rgba(31, 42, 46, 0.1);
+}
+
+.prediction-table th {
+  background: rgba(11, 143, 123, 0.1);
+  font-weight: 700;
+}
+
+.prediction-table td:last-child {
+  font-family: 'SFMono-Regular', monospace;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* 代码区域 */
+.code-section {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 16px 32px -20px var(--shadow);
+}
+
+.code-section h2 {
+  margin: 0 0 8px;
+}
+
+.code-desc {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.code-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: 2px solid rgba(31, 42, 46, 0.1);
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  border-color: var(--accent);
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.code-panel {
+  display: none;
+  background: var(--code-bg);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.code-panel.active {
+  display: block;
+}
+
+.code-panel pre {
+  margin: 0;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.code-panel code {
+  color: var(--code-text);
+  font-family: 'SFMono-Regular', 'Consolas', monospace;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* 总结区域 */
+.summary-section {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 16px 32px -20px var(--shadow);
+}
+
+.summary-section h2 {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.summary-card {
+  padding: 16px;
+  background: rgba(11, 143, 123, 0.05);
+  border-radius: 12px;
+  border-left: 4px solid var(--accent);
+}
+
+.summary-card h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.summary-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+  .neuron-demo {
+    grid-template-columns: 1fr;
+  }
+
+  .demo-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .control-group {
+    flex-wrap: wrap;
+  }
+}
+
+/* 梯度详情样式 */
+.gradient-detail {
+  margin-top: 20px;
+  padding: 16px;
+  background: rgba(231, 76, 60, 0.05);
+  border-radius: 12px;
+  border-left: 4px solid var(--grad-color);
+}
+
+.gradient-detail h4 {
+  margin: 0 0 12px;
+  color: var(--grad-color);
+}
+
+.gradient-item {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.gradient-item .grad-value {
+  color: var(--grad-color);
+  font-weight: 700;
+  font-family: 'SFMono-Regular', monospace;
+}
+
+.gradient-item .grad-meaning {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* 介绍区域样式 */
+.intro-section {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 16px 32px -20px var(--shadow);
+}
+
+.intro-section h2 {
+  margin: 0 0 16px;
+}
+
+.analogy-box {
+  padding: 16px;
+  margin-bottom: 16px;
+  background: rgba(11, 143, 123, 0.05);
+  border-radius: 12px;
+  border-left: 4px solid var(--accent);
+}
+
+.analogy-box h3 {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.analogy-box ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.analogy-box li {
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+.formula-box {
+  padding: 12px 16px;
+  background: var(--code-bg);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.formula-box code {
+  color: var(--code-text);
+  font-family: 'SFMono-Regular', monospace;
+  font-size: 1rem;
+}
+
+/* 手动计算样式 */
+.manual-calc {
+  display: grid;
+  gap: 16px;
+}
+
+.calc-step {
+  padding: 16px;
+  background: rgba(31, 42, 46, 0.03);
+  border-radius: 12px;
+}
+
+.step-label {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.step-content {
+  display: grid;
+  gap: 8px;
+}
+
+.equation {
+  font-family: 'SFMono-Regular', monospace;
+  font-size: 0.95rem;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+}
+
+.equation.highlight {
+  background: rgba(231, 76, 60, 0.1);
+  border-left: 3px solid var(--grad-color);
+}
+
+.grad-label {
+  color: var(--grad-color);
+  font-weight: 700;
+}
+
+.grad-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-left: 8px;
+}
+
+.result-box {
+  padding: 16px;
+  background: rgba(11, 143, 123, 0.1);
+  border-radius: 8px;
+  border: 2px solid var(--accent);
+}
+
+.result-box p {
+  margin: 4px 0;
+}
+
+/* 图例样式 */
+.graph-explanation {
+  margin-bottom: 16px;
+}
+
+.legend-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid;
+}
+
+.legend-dot.input {
+  border-color: var(--forward-color);
+  background: rgba(52, 152, 219, 0.2);
+}
+
+.legend-dot.op {
+  border-color: var(--accent);
+  background: rgba(11, 143, 123, 0.2);
+}
+
+.legend-dot.output {
+  border-color: var(--accent-2);
+  background: rgba(231, 111, 81, 0.2);
+}
+
+/* 神经元说明样式 */
+.neuron-explanation {
+  margin-bottom: 20px;
+}
+
+.formula-big {
+  text-align: center;
+  padding: 16px;
+  background: rgba(11, 143, 123, 0.05);
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+
+.formula-big code {
+  font-size: 1.2rem;
+  color: var(--accent);
+}
+
+.formula-breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.breakdown-item {
+  padding: 12px;
+  background: rgba(31, 42, 46, 0.03);
+  border-radius: 8px;
+}
+
+.breakdown-item strong {
+  display: block;
+  font-family: 'SFMono-Regular', monospace;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.breakdown-item span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* 神经元计算结果 */
+.neuron-calc {
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(31, 42, 46, 0.03);
+  border-radius: 12px;
+}
+
+.calc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.calc-label {
+  width: 100px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.calc-row code {
+  font-family: 'SFMono-Regular', monospace;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+/* 总结区域样式 */
+.summary-section {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 16px 32px -20px var(--shadow);
+}
+
+.summary-section h2 {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.summary-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.summary-item {
+  padding: 16px;
+  background: rgba(11, 143, 123, 0.05);
+  border-radius: 12px;
+  border-left: 4px solid var(--accent);
+}
+
+.summary-item h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--accent);
+}
+
+.summary-item p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.next-steps {
+  padding: 16px;
+  background: rgba(31, 42, 46, 0.03);
+  border-radius: 12px;
+}
+
+.next-steps h3 {
+  margin: 0 0 12px;
+}
+
+.next-steps ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.next-steps li {
+  margin-bottom: 8px;
+}
+
+.next-steps a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.next-steps a:hover {
+  text-decoration: underline;
+}
+
+/* 提示文字 */
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-left: 8px;
+}

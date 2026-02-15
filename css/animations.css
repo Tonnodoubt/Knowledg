@@ -1,0 +1,306 @@
+/**
+ * 动画效果样式
+ */
+
+/* 步骤卡片入场动画 */
+.step-card {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: stepCardEnter 0.6s ease forwards;
+  animation-delay: var(--delay, 0s);
+}
+
+.step-card.animate-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes stepCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 向量条动画 */
+.vec-bar {
+  transition: width 0.3s ease-out;
+}
+
+.vec-bar.animating {
+  animation: barGrow 0.4s ease-out;
+}
+
+@keyframes barGrow {
+  from {
+    width: 0%;
+  }
+  to {
+    width: var(--target-width, 50%);
+  }
+}
+
+/* 注意力矩阵单元格动画 */
+.attn-cell,
+.score-cell {
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.attn-cell:hover,
+.score-cell:hover {
+  transform: scale(1.05);
+  z-index: 1;
+}
+
+/* Token 按钮动画 */
+.token-pill {
+  transition: all 0.2s ease;
+}
+
+.token-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px -4px var(--shadow);
+}
+
+.token-select.active {
+  animation: pulse 0.3s ease;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* 数据流动画 */
+.flow-line {
+  animation: flowLine 2.8s ease-in-out infinite;
+}
+
+@keyframes flowLine {
+  0% {
+    transform: translateX(-30px) scaleX(0.6);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translateX(0) scaleX(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateX(30px) scaleX(0.6);
+    opacity: 0.2;
+  }
+}
+
+/* 矩阵运算动画 */
+.matrix-operator {
+  animation: operatorPulse 2s ease-in-out infinite;
+}
+
+@keyframes operatorPulse {
+  0%, 100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* 残差连接箭头动画 */
+.residual-arrow {
+  animation: arrowBounce 1.5s ease-in-out infinite;
+}
+
+@keyframes arrowBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.residual-skip {
+  animation: skipPulse 2s ease-in-out infinite;
+}
+
+@keyframes skipPulse {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 层箭头动画 */
+.layer-arrow {
+  animation: layerArrowBounce 1.5s ease-in-out infinite;
+}
+
+@keyframes layerArrowBounce {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+/* 按钮悬浮效果 */
+button {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+/* Chip 动画 */
+.chip {
+  transition: all 0.2s ease;
+}
+
+.chip:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* 解释卡片动画 */
+.explain-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.explain-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -20px var(--shadow);
+}
+
+/* 公式展开动画 */
+details.formula summary {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+details.formian[open] summary {
+  margin-bottom: 10px;
+}
+
+details.formula .formula-grid {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 数值高亮动画 */
+.formula-line strong {
+  transition: color 0.2s ease;
+}
+
+.matrix-cell:hover,
+.embed-cell:hover {
+  transform: scale(1.05);
+  z-index: 1;
+}
+
+/* 加载状态 */
+.loading {
+  position: relative;
+  overflow: hidden;
+}
+
+.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* 页面入场动画 */
+.hero-copy {
+  animation: heroFadeIn 0.8s ease forwards;
+}
+
+@keyframes heroFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-visual {
+  animation: heroVisualFadeIn 0.8s ease 0.2s forwards;
+  opacity: 0;
+}
+
+@keyframes heroVisualFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 响应 prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .step-card {
+    opacity: 1;
+    transform: none;
+  }
+}

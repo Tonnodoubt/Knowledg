@@ -1,0 +1,229 @@
+/**
+ * 引导和测验模式样式
+ */
+
+/* 引导遮罩 */
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 9998;
+  pointer-events: none;
+}
+
+/* 引导提示框 */
+.tour-tooltip {
+  position: fixed;
+  background: var(--card);
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  z-index: 10000;
+  max-width: 300px;
+  animation: tooltipAppear 0.3s ease;
+}
+
+@keyframes tooltipAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tour-tooltip p {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.tour-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.tour-nav span {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tour-next {
+  padding: 8px 16px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tour-next:hover {
+  background: var(--accent-2);
+}
+
+/* 高亮元素 */
+.tour-highlight {
+  position: relative;
+  z-index: 9999;
+  box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  animation: highlightPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes highlightPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--accent), 0 0 0 9999px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* 测验模式 */
+.quiz-mode .vec-val {
+  transition: all 0.3s ease;
+}
+
+.quiz-mode .vec-val.quiz-hidden {
+  background: var(--accent);
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.quiz-mode .vec-val.quiz-hidden:hover {
+  background: var(--accent-2);
+}
+
+.quiz-mode .vec-val.quiz-hidden.revealed {
+  background: transparent;
+  color: var(--ink);
+}
+
+/* 测验模式提示 */
+.quiz-hint {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  padding: 12px 24px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  display: none;
+  animation: slideUp 0.3s ease;
+}
+
+.quiz-mode .quiz-hint {
+  display: block;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.quiz-hint span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.quiz-hint strong {
+  color: var(--accent);
+}
+
+/* 导出按钮加载状态 */
+.exporting::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  border-radius: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 帮助模态框 */
+.help-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.help-modal.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.help-content {
+  background: var(--card);
+  padding: 24px;
+  border-radius: 16px;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
+}
+
+.help-content h3 {
+  margin: 0 0 16px;
+  color: var(--accent);
+}
+
+.help-content p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.help-content ul {
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+.help-content li {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.help-close {
+  margin-top: 16px;
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.help-close:hover {
+  background: var(--accent-2);
+}

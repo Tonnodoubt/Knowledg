@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Micrograd 可视化 - 理解自动微分与反向传播</title>
+  <link rel="stylesheet" href="./css/micrograd.css">
+</head>
+<body>
+  <div class="page">
+    <!-- 头部 -->
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">理解 AI 的数学魔法</p>
+        <h1>Micrograd 可视化</h1>
+        <p class="lead">
+          神经网络训练的核心：<strong>如何自动计算梯度？</strong><br>
+          用最简单的例子，理解 PyTorch、TensorFlow 背后的原理。
+        </p>
+      </div>
+    </header>
+
+    <!-- 什么是梯度？为什么要计算它？ -->
+    <section class="intro-section">
+      <h2>🎯 先理解：什么是梯度？</h2>
+
+      <div class="analogy-box">
+        <h3>生活中的例子</h3>
+        <p>想象你在山上，蒙着眼睛找最低点。你怎么走？</p>
+        <ul>
+          <li>你用脚感受地面的<strong>倾斜方向</strong></li>
+          <li><strong>梯度</strong>就是告诉你"往哪边走是下坡"的指南针</li>
+          <li>顺着负梯度方向走，就能到达山谷</li>
+        </ul>
+      </div>
+
+      <div class="analogy-box">
+        <h3>在神经网络中</h3>
+        <ul>
+          <li><strong>山的高度</strong> = 损失函数（越小越好）</li>
+          <li><strong>你的位置</strong> = 所有权重参数的值</li>
+          <li><strong>梯度</strong> = 每个权重对损失的影响程度</li>
+          <li><strong>训练</strong> = 沿着负梯度方向调整权重</li>
+        </ul>
+      </div>
+
+      <div class="formula-box">
+        <code>权重更新: w_new = w_old - 学习率 × 梯度</code>
+      </div>
+    </section>
+
+    <!-- 演示 1: 手动计算梯度 -->
+    <section class="demo-section">
+      <h2>演示 1: 手动计算梯度（链式法则）</h2>
+      <p class="demo-desc">
+        先看一个简单例子：<code>y = (a + b) × c</code>，当 a=2, b=3, c=4 时，y=20。<br>
+        问题：<strong>a 增加 0.1，y 会变化多少？</strong>
+      </p>
+
+      <div class="manual-calc">
+        <div class="calc-step">
+          <div class="step-label">第一步：计算每个中间值</div>
+          <div class="step-content">
+            <div class="equation">d = a + b = 2 + 3 = <strong>5</strong></div>
+            <div class="equation">y = d × c = 5 × 4 = <strong>20</strong></div>
+          </div>
+        </div>
+
+        <div class="calc-step">
+          <div class="step-label">第二步：反向传播（从输出往回算）</div>
+          <div class="step-content">
+            <div class="equation highlight">
+              <span class="grad-label">∂y/∂y</span> = <strong>1</strong>
+              <span class="grad-note">（输出的梯度永远是 1）</span>
+            </div>
+            <div class="equation">
+              <span class="grad-label">∂y/∂c</span> = d = <strong>5</strong>
+              <span class="grad-note">（y = d × c，对 c 求导 = d）</span>
+            </div>
+            <div class="equation">
+              <span class="grad-label">∂y/∂d</span> = c = <strong>4</strong>
+              <span class="grad-note">（y = d × c，对 d 求导 = c）</span>
+            </div>
+            <div class="equation highlight">
+              <span class="grad-label">∂y/∂a</span> = ∂y/∂d × ∂d/∂a = 4 × 1 = <strong>4</strong>
+              <span class="grad-note">（链式法则！）</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-step">
+          <div class="step-label">第三步：理解结果</div>
+          <div class="step-content">
+            <div class="result-box">
+              <p><strong>∂y/∂a = 4</strong> 意味着：</p>
+              <p>a 每增加 <strong>0.1</strong>，y 就会增加 <strong>0.4</strong></p>
+              <p>验证：a=2.1 → d=5.1 → y=5.1×4=20.4 ✓</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 演示 2: 计算图可视化 -->
+    <section class="demo-section">
+      <h2>演示 2: 计算图 - 看见数据流动</h2>
+      <p class="demo-desc">
+        计算图把复杂的公式拆成一个个简单的运算。每个节点知道"谁产生的我"，这样就能反向追溯。
+      </p>
+
+      <div class="demo-controls">
+        <div class="control-group">
+          <label>选择表达式：</label>
+          <select id="exprSelect">
+            <option value="simple">y = a + b</option>
+            <option value="multiply">y = a × b</option>
+            <option value="complex" selected>y = (a + b) × c</option>
+            <option value="deep">y = ((a × b) + c) × d</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label>a = </label>
+          <input type="number" id="valA" value="2" step="0.5" style="width:60px">
+          <label>b = </label>
+          <input type="number" id="valB" value="3" step="0.5" style="width:60px">
+          <label>c = </label>
+          <input type="number" id="valC" value="4" step="0.5" style="width:60px">
+          <label>d = </label>
+          <input type="number" id="valD" value="5" step="0.5" style="width:60px">
+        </div>
+        <button id="buildGraphBtn" class="primary-btn">构建计算图</button>
+      </div>
+
+      <div class="graph-explanation">
+        <div class="legend-row">
+          <div class="legend-item">
+            <span class="legend-dot input"></span> 输入节点 (a, b, c...)
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot op"></span> 运算节点 (+, ×)
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot output"></span> 输出节点 (y)
+          </div>
+        </div>
+      </div>
+
+      <div class="graph-container" id="simpleGraph">
+        <div class="graph-placeholder">点击"构建计算图"开始</div>
+      </div>
+
+      <div class="code-display">
+        <h4>这段计算在代码中是这样的：</h4>
+        <pre id="exprCode">a = Value(2.0)
+b = Value(3.0)
+c = Value(4.0)
+d = a + b          # d = 5.0
+y = d * c          # y = 20.0</pre>
+      </div>
+    </section>
+
+    <!-- 演示 3: 反向传播可视化 -->
+    <section class="demo-section">
+      <h2>演示 3: 反向传播 - 梯度如何传递</h2>
+      <p class="demo-desc">
+        点击下面的按钮，观察梯度如何从输出 y 一层层传回到输入 a、b、c。
+        <br><strong>红色数字 = 梯度</strong>（表示该节点对最终输出的影响程度）
+      </p>
+
+      <div class="demo-controls">
+        <button id="forwardBtn" class="primary-btn">1. 前向传播（计算数值）</button>
+        <button id="backwardBtn" class="primary-btn" disabled>2. 反向传播（计算梯度）</button>
+        <button id="resetBtn" class="secondary-btn">重置</button>
+      </div>
+
+      <div class="graph-container" id="backpropGraph">
+        <div class="graph-placeholder">先在上方构建计算图，然后点击"前向传播"</div>
+      </div>
+
+      <div class="gradient-detail" id="gradientDetail" style="display:none;">
+        <h4>梯度解读：</h4>
+        <div id="gradientList"></div>
+      </div>
+    </section>
+
+    <!-- 演示 4: 单个神经元 -->
+    <section class="demo-section">
+      <h2>演示 4: 神经元 - 神经网络的基本单元</h2>
+      <p class="demo-desc">
+        一个神经元做的事情：<strong>把输入乘以权重，加起来，再加个偏置，最后通过激活函数</strong>。
+      </p>
+
+      <div class="neuron-explanation">
+        <div class="formula-big">
+          <code>output = tanh( w₁×x₁ + w₂×x₂ + b )</code>
+        </div>
+        <div class="formula-breakdown">
+          <div class="breakdown-item">
+            <strong>w₁×x₁ + w₂×x₂</strong>
+            <span>加权求和（线性组合）</span>
+          </div>
+          <div class="breakdown-item">
+            <strong>+ b</strong>
+            <span>加偏置（让模型更灵活）</span>
+          </div>
+          <div class="breakdown-item">
+            <strong>tanh(...)</strong>
+            <span>激活函数（引入非线性，输出在 -1 到 1 之间）</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="neuron-demo">
+        <div class="neuron-controls">
+          <div class="input-group">
+            <label>输入 x₁:</label>
+            <input type="range" id="neuronX1" min="-5" max="5" value="2" step="0.1">
+            <span id="neuronX1Val">2.0</span>
+          </div>
+          <div class="input-group">
+            <label>输入 x₂:</label>
+            <input type="range" id="neuronX2" min="-5" max="5" value="0" step="0.1">
+            <span id="neuronX2Val">0.0</span>
+          </div>
+          <div class="input-group">
+            <label>权重 w₁:</label>
+            <input type="range" id="neuronW1" min="-3" max="3" value="1" step="0.1">
+            <span id="neuronW1Val">1.0</span>
+          </div>
+          <div class="input-group">
+            <label>权重 w₂:</label>
+            <input type="range" id="neuronW2" min="-3" max="3" value="-1" step="0.1">
+            <span id="neuronW2Val">-1.0</span>
+          </div>
+          <div class="input-group">
+            <label>偏置 b:</label>
+            <input type="range" id="neuronB" min="-3" max="3" value="0.5" step="0.1">
+            <span id="neuronBVal">0.5</span>
+          </div>
+        </div>
+
+        <div class="neuron-visualization" id="neuronViz"></div>
+
+        <div class="neuron-calc">
+          <div class="calc-row">
+            <span class="calc-label">线性组合:</span>
+            <code>z = w₁×x₁ + w₂×x₂ + b = <span id="zValue">-</span></code>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">激活输出:</span>
+            <code>output = tanh(z) = <span id="outputValue">-</span></code>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">tanh 曲线特点:</span>
+            <code>输入大 → 输出接近 1；输入小 → 输出接近 -1；输入 0 → 输出 0</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 演示 5: 神经网络训练 -->
+    <section class="demo-section">
+      <h2>演示 5: 训练一个神经网络</h2>
+      <p class="demo-desc">
+        现在我们把多个神经元连起来，训练它学习 <strong>XOR</strong>（异或）函数：
+        <br><code>(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0</code>
+        <br>这个函数<strong>线性模型学不会</strong>，必须用神经网络！
+      </p>
+
+      <div class="training-demo">
+        <div class="training-controls">
+          <div class="control-row">
+            <label>学习率 (步长):</label>
+            <input type="range" id="learningRate" min="0.01" max="1" value="0.5" step="0.01">
+            <span id="lrValue">0.5</span>
+            <span class="hint">越大学得越快，但不稳定</span>
+          </div>
+          <div class="button-row">
+            <button id="trainStepBtn" class="primary-btn">训练 1 步</button>
+            <button id="train10Btn" class="primary-btn">训练 10 步</button>
+            <button id="trainAllBtn" class="primary-btn">训练到收敛</button>
+            <button id="resetNetBtn" class="secondary-btn">重置</button>
+          </div>
+        </div>
+
+        <div class="training-progress">
+          <div class="progress-item">
+            <span>训练步数:</span>
+            <strong id="stepCount">0</strong>
+          </div>
+          <div class="progress-item">
+            <span>当前损失:</span>
+            <strong id="currentLoss">-</strong>
+            <span class="hint">（越小越好，目标是 &lt; 0.01）</span>
+          </div>
+        </div>
+
+        <div class="loss-chart-container">
+          <h4>损失曲线（越低越好）</h4>
+          <canvas id="lossChart" width="600" height="200"></canvas>
+        </div>
+
+        <div class="prediction-table">
+          <h4>XOR 预测结果</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>x₁</th>
+                <th>x₂</th>
+                <th>正确答案</th>
+                <th>模型预测</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0</td><td>0</td><td>0</td>
+                <td id="pred00">-</td>
+                <td id="status00">-</td>
+              </tr>
+              <tr>
+                <td>0</td><td>1</td><td>1</td>
+                <td id="pred01">-</td>
+                <td id="status01">-</td>
+              </tr>
+              <tr>
+                <td>1</td><td>0</td><td>1</td>
+                <td id="pred10">-</td>
+                <td id="status10">-</td>
+              </tr>
+              <tr>
+                <td>1</td><td>1</td><td>0</td>
+                <td id="pred11">-</td>
+                <td id="status11">-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 总结 -->
+    <section class="summary-section">
+      <h2>🎯 总结：你学到了什么？</h2>
+      <div class="summary-list">
+        <div class="summary-item">
+          <h3>1. 计算图</h3>
+          <p>把复杂公式拆成简单运算，每个节点记录"谁产生的我"</p>
+        </div>
+        <div class="summary-item">
+          <h3>2. 前向传播</h3>
+          <p>从输入到输出，一步步计算结果</p>
+        </div>
+        <div class="summary-item">
+          <h3>3. 反向传播</h3>
+          <p>从输出到输入，用链式法则计算每个参数的梯度</p>
+        </div>
+        <div class="summary-item">
+          <h3>4. 梯度的意义</h3>
+          <p>∂L/∂w = 0.5 意味着：w 增加 0.1，损失增加 0.05</p>
+        </div>
+        <div class="summary-item">
+          <h3>5. 参数更新</h3>
+          <p>w_new = w_old - 学习率 × 梯度（往让损失变小的方向走）</p>
+        </div>
+        <div class="summary-item">
+          <h3>6. 和 PyTorch 的关系</h3>
+          <p>Value 就像 Tensor，backward() 就是反向传播，grad 就是梯度</p>
+        </div>
+      </div>
+
+      <div class="next-steps">
+        <h3>下一步建议</h3>
+        <ul>
+          <li>去看 Karpathy 的 <a href="https://github.com/karpathy/micrograd" target="_blank">micrograd 原项目</a></li>
+          <li>看他的 <a href="https://www.youtube.com/watch?v=VMj-3S1tku0" target="_blank">YouTube 视频</a>（强烈推荐！）</li>
+          <li>自己动手实现一遍 Value 类</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script src="./js/micrograd.js"></script>
+</body>
+</html>
