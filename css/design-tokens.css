@@ -1,0 +1,143 @@
+/**
+ * UI Design Tokens
+ *
+ * 浅色主题配色规范，参考 Transformer Demo 风格
+ * 适用于：速查表、文档站、工具页面
+ *
+ * 使用方式：
+ *   <link rel="stylesheet" href="css/design-tokens.css">
+ *   然后在组件中使用 var(--accent) 等变量
+ */
+
+:root {
+  /* ========== 颜色系统 ========== */
+
+  /* 背景色 */
+  --paper: #fdf8ef;       /* 主背景 - 米白色 */
+  --paper-2: #f7efe1;     /* 次背景 - 稍深的米色 */
+  --card: #ffffff;        /* 卡片背景 - 纯白 */
+
+  /* 文字色 */
+  --ink: #1f2a2e;         /* 主文字 - 深灰蓝 */
+  --muted: #5b6568;       /* 次要文字 - 中灰 */
+
+  /* 强调色 */
+  --accent: #0b8f7b;      /* 主强调 - 青绿色 */
+  --accent-2: #e76f51;    /* 次强调 - 橙红色 */
+
+  /* 透明度变体 */
+  --accent-10: rgba(11, 143, 123, 0.1);
+  --accent-20: rgba(11, 143, 123, 0.2);
+  --accent-30: rgba(11, 143, 123, 0.3);
+  --accent-2-10: rgba(231, 111, 81, 0.1);
+  --accent-2-20: rgba(231, 111, 81, 0.2);
+
+  /* 通用透明层 */
+  --overlay-3: rgba(31, 42, 46, 0.03);
+  --overlay-4: rgba(31, 42, 46, 0.04);
+  --overlay-5: rgba(31, 42, 46, 0.05);
+  --overlay-6: rgba(31, 42, 46, 0.06);
+  --overlay-8: rgba(31, 42, 46, 0.08);
+  --overlay-10: rgba(31, 42, 46, 0.1);
+
+  /* 阴影与光晕 */
+  --shadow: rgba(16, 25, 28, 0.12);
+  --ring: rgba(11, 143, 123, 0.22);
+
+  /* ========== 间距系统 ========== */
+  --space-xs: 6px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 30px;
+
+  /* ========== 圆角系统 ========== */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+  --radius-3xl: 18px;
+  --radius-full: 20px;
+  --radius-pill: 999px;
+
+  /* ========== 字体 ========== */
+  --font-sans: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Consolas', 'Monaco', monospace;
+
+  /* ========== 过渡 ========== */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.2s ease;
+  --transition-slow: 0.3s ease;
+}
+
+/* ========== 背景渐变模板 ========== */
+/*
+body {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(231, 111, 81, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 0%, rgba(11, 143, 123, 0.18), transparent 50%),
+    linear-gradient(135deg, var(--paper), var(--paper-2));
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(120deg, rgba(255, 255, 255, 0.18), transparent 65%),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.02) 0 2px, transparent 2px 6px);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+*/
+
+/* ========== 卡片模板 ========== */
+/*
+.card {
+  background: var(--card);
+  border: 1px solid var(--overlay-5);
+  border-radius: var(--radius-full);
+  box-shadow: 0 18px 36px -28px var(--shadow);
+}
+*/
+
+/* ========== 按钮模板 ========== */
+/*
+.btn {
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--radius-xl);
+  padding: var(--space-md) var(--space-xl);
+  border: none;
+  cursor: pointer;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+*/
+
+/* ========== 代码块模板 ========== */
+/*
+.code-block {
+  background: var(--overlay-3);
+  border: 1px solid var(--overlay-6);
+  border-radius: var(--radius-2xl);
+  font-family: var(--font-mono);
+}
+*/
+
+/* ========== 标签/徽章模板 ========== */
+/*
+.tag {
+  background: var(--accent-10);
+  color: var(--ink);
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--overlay-8);
+}
+*/

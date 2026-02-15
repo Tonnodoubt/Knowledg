@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft FRP 内网穿透速查表 - 阿里云版</title>
+    <style>
+        :root {
+            --paper: #fdf8ef;
+            --paper-2: #f7efe1;
+            --ink: #1f2a2e;
+            --muted: #5b6568;
+            --accent: #0b8f7b;
+            --accent-2: #e76f51;
+            --card: #ffffff;
+            --shadow: rgba(16, 25, 28, 0.12);
+            --ring: rgba(11, 143, 123, 0.22);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 20%, rgba(231, 111, 81, 0.16), transparent 45%),
+                radial-gradient(circle at 80% 0%, rgba(11, 143, 123, 0.18), transparent 50%),
+                linear-gradient(135deg, var(--paper), var(--paper-2));
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(120deg, rgba(255, 255, 255, 0.18), transparent 65%),
+                repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.02) 0 2px, transparent 2px 6px);
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 64px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(31, 42, 46, 0.1);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 1.1em;
+        }
+
+        /* Architecture Diagram */
+        .architecture {
+            background: var(--card);
+            border: 1px solid rgba(31, 42, 46, 0.06);
+            border-radius: 18px;
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 16px 30px -24px var(--shadow);
+        }
+
+        .architecture h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px 0;
+        }
+
+        .flow-node {
+            background: rgba(31, 42, 46, 0.04);
+            border: 2px solid rgba(31, 42, 46, 0.08);
+            border-radius: 10px;
+            padding: 15px 20px;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .flow-node.highlight {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(11, 143, 123, 0.2);
+        }
+
+        .flow-node .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .flow-node .label {
+            font-size: 0.9em;
+            color: var(--muted);
+        }
+
+        .flow-node .port {
+            font-size: 0.8em;
+            color: var(--accent-2);
+            font-family: monospace;
+            margin-top: 5px;
+        }
+
+        .flow-arrow {
+            color: var(--accent);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(31, 42, 46, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 18px 36px -28px var(--shadow);
+        }
+
+        .card-header {
+            background: rgba(31, 42, 46, 0.03);
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(31, 42, 46, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header.linux {
+            border-left: 4px solid var(--accent-2);
+        }
+
+        .card-header.windows {
+            border-left: 4px solid var(--accent);
+        }
+
+        .card-header h2 {
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Code Block */
+        .code-block {
+            position: relative;
+            background: rgba(31, 42, 46, 0.03);
+            border: 1px solid rgba(31, 42, 46, 0.06);
+            border-radius: 16px;
+            margin-bottom: 15px;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(31, 42, 46, 0.04);
+            border-bottom: 1px solid rgba(31, 42, 46, 0.06);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .code-filename {
+            font-family: monospace;
+            font-size: 0.85em;
+            color: var(--muted);
+        }
+
+        .copy-btn {
+            background: var(--card);
+            color: var(--ink);
+            padding: 6px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(31, 42, 46, 0.1);
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 8px 18px -16px var(--shadow);
+        }
+
+        .copy-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .copy-btn.copied {
+            background: var(--accent);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        pre {
+            padding: 15px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.88em;
+            line-height: 1.5;
+        }
+
+        code {
+            color: var(--ink);
+        }
+
+        .comment {
+            color: var(--muted);
+        }
+
+        .keyword {
+            color: var(--accent);
+        }
+
+        .string {
+            color: var(--accent-2);
+        }
+
+        .number {
+            color: var(--accent-2);
+        }
+
+        /* Command Block */
+        .command-block {
+            background: rgba(31, 42, 46, 0.03);
+            border: 1px solid rgba(31, 42, 46, 0.06);
+            border-radius: 14px;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .command-block code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            color: var(--accent);
+        }
+
+        /* Firewall Tags */
+        .firewall-ports {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .port-tag {
+            background: rgba(11, 143, 123, 0.12);
+            color: var(--ink);
+            padding: 8px 15px;
+            border-radius: 999px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border: 1px solid rgba(31, 42, 46, 0.08);
+        }
+
+        .port-tag::before {
+            content: "TCP ";
+        }
+
+        /* Warning Section */
+        .warnings {
+            background: linear-gradient(135deg, rgba(231, 111, 81, 0.08), rgba(231, 111, 81, 0.04));
+            border: 1px solid rgba(231, 111, 81, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 18px 36px -28px var(--shadow);
+        }
+
+        .warnings .card-header {
+            background: rgba(231, 111, 81, 0.1);
+            border-bottom-color: rgba(231, 111, 81, 0.2);
+            border-left: 4px solid var(--accent-2);
+        }
+
+        .warnings .card-header h2 {
+            color: var(--accent-2);
+        }
+
+        .warning-item {
+            background: rgba(31, 42, 46, 0.03);
+            border-left: 3px solid var(--accent-2);
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .warning-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .warning-item h3 {
+            color: var(--accent-2);
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+
+        .warning-item p {
+            color: var(--muted);
+            font-size: 0.9em;
+        }
+
+        .warning-item code {
+            background: rgba(31, 42, 46, 0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 0.85em;
+            border-top: 1px solid rgba(31, 42, 46, 0.08);
+            margin-top: 30px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.6em;
+            }
+
+            .flow-diagram {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
+            pre {
+                font-size: 0.8em;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Inline styles updates */
+        .hint-text {
+            color: var(--muted);
+            font-size: 0.85em;
+        }
+
+        .connection-box {
+            background: rgba(31, 42, 46, 0.03);
+            padding: 15px;
+            border-radius: 14px;
+            border: 1px solid rgba(31, 42, 46, 0.06);
+        }
+
+        .connection-box code {
+            color: var(--accent);
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Minecraft FRP 内网穿透速查表</h1>
+            <p>阿里云版 | 让好友通过公网 IP 连接你的本地 MC 服务器</p>
+        </header>
+
+        <!-- Architecture Diagram -->
+        <div class="architecture">
+            <h2>📡 网络架构</h2>
+            <div class="flow-diagram">
+                <div class="flow-node">
+                    <div class="icon">🎮</div>
+                    <div class="label">玩家</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node highlight">
+                    <div class="icon">☁️</div>
+                    <div class="label">阿里云</div>
+                    <div class="port">:7000</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                    <div class="icon">🔧</div>
+                    <div class="label">FRP 隧道</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node highlight">
+                    <div class="icon">💻</div>
+                    <div class="label">本地电脑</div>
+                    <div class="port">FRP Client</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                    <div class="icon">⛏️</div>
+                    <div class="label">MC 游戏</div>
+                    <div class="port">:25565</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Server Side -->
+            <div class="card">
+                <div class="card-header linux">
+                    <h2>🐧 服务端 (Linux - 阿里云)</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">📄 配置文件</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">frps.toml</span>
+                                <button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+                            </div>
+                            <pre><code><span class="keyword">bindPort</span> = <span class="number">7000</span></code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">🚀 启动命令</div>
+                        <div class="command-block">
+                            <code>./frps -c ./frps.toml</code>
+                            <button class="copy-btn" onclick="copyCommand(this, './frps -c ./frps.toml')">📋</button>
+                        </div>
+                        <p class="hint-text" style="margin-top: 8px;">
+                            💡 推荐使用 Systemd 配置后台运行
+                        </p>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">🔥 防火墙放行 (必须)</div>
+                        <div class="firewall-ports">
+                            <span class="port-tag">7000</span>
+                            <span class="port-tag">25565</span>
+                        </div>
+                        <p class="hint-text" style="margin-top: 10px;">
+                            在阿里云控制台 → 安全组 → 添加入方向规则
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client Side -->
+            <div class="card">
+                <div class="card-header windows">
+                    <h2>🖥️ 客户端 (Windows - 本地)</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">📄 配置文件</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">frpc.toml</span>
+                                <button class="copy-btn" onclick="copyCode(this)">📋 复制</button>
+                            </div>
+                            <pre><code><span class="keyword">serverAddr</span> = <span class="string">"你的公网IP"</span>
+<span class="keyword">serverPort</span> = <span class="number">7000</span>
+
+<span class="comment">[[proxies]]</span>
+<span class="keyword">name</span> = <span class="string">"mc-server"</span>
+<span class="keyword">type</span> = <span class="string">"tcp"</span>
+<span class="keyword">localIP</span> = <span class="string">"127.0.0.1"</span>
+<span class="keyword">localPort</span> = <span class="number">25565</span>
+<span class="keyword">remotePort</span> = <span class="number">25565</span></code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">🚀 启动命令</div>
+                        <div class="command-block">
+                            <code>.\frpc.exe -c .\frpc.toml</code>
+                            <button class="copy-btn" onclick="copyCommand(this, '.\\frpc.exe -c .\\frpc.toml')">📋</button>
+                        </div>
+                        <p class="hint-text" style="margin-top: 8px;">
+                            💡 在 PowerShell 中运行，保持窗口打开
+                        </p>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">✅ 连接信息</div>
+                        <div class="connection-box">
+                            <p style="margin-bottom: 8px;">好友在 MC 多人游戏中添加服务器：</p>
+                            <code>你的公网IP:25565</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warnings -->
+        <div class="card warnings">
+            <div class="card-header">
+                <h2>⚠️ 避坑指南 (必读)</h2>
+            </div>
+            <div class="card-body">
+                <div class="warning-item">
+                    <h3>🔍 连不上？先检查防火墙</h3>
+                    <p>确保阿里云安全组已放行 <code>TCP 7000</code> 和 <code>TCP 25565</code> 端口。这是最常见的问题！</p>
+                </div>
+                <div class="warning-item">
+                    <h3>🎮 游戏必须开启"对局域网开放"</h3>
+                    <p>在 MC 游戏内按 <code>Esc</code> → 对局域网开放，端口必须与 <code>localPort</code> 一致（默认随机，推荐装 Mod 锁定 <code>25565</code>）</p>
+                </div>
+                <div class="warning-item">
+                    <h3>🔄 FRP 客户端必须保持运行</h3>
+                    <p>关闭 FRP 客户端窗口会导致隧道断开，好友将无法连接。可使用 <code>start /b</code> 或制作批处理脚本后台运行。</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Minecraft FRP 速查表 | 祝你和朋友玩得愉快 ⛏️</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">✓ 已复制到剪贴板</div>
+
+    <script>
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function copyCode(btn) {
+            const codeBlock = btn.closest('.code-block');
+            const code = codeBlock.querySelector('code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.classList.add('copied');
+                btn.innerHTML = '✓ 已复制';
+                showToast();
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '📋 复制';
+                }, 2000);
+            });
+        }
+
+        function copyCommand(btn, command) {
+            navigator.clipboard.writeText(command).then(() => {
+                btn.classList.add('copied');
+                btn.innerHTML = '✓';
+                showToast();
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '📋';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
