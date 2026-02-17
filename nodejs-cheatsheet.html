@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node.js 入门速查表</title>
+    <link rel="stylesheet" href="css/design-tokens.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 20%, rgba(231, 111, 81, 0.16), transparent 45%),
+                radial-gradient(circle at 80% 0%, rgba(11, 143, 123, 0.18), transparent 50%),
+                linear-gradient(135deg, var(--paper), var(--paper-2));
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(120deg, rgba(255, 255, 255, 0.18), transparent 65%),
+                repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.02) 0 2px, transparent 2px 6px);
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 64px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--overlay-8);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 1.1em;
+        }
+
+        /* Intro Section */
+        .intro {
+            background: var(--card);
+            border: 1px solid var(--overlay-5);
+            border-radius: var(--radius-3xl);
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 18px 36px -28px var(--shadow);
+        }
+
+        .intro h2 {
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        .intro p {
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .intro ul {
+            margin-left: 20px;
+            color: var(--muted);
+        }
+
+        .intro li {
+            margin-bottom: 5px;
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--overlay-5);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            box-shadow: 0 18px 36px -28px var(--shadow);
+        }
+
+        .card-header {
+            background: var(--overlay-3);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--overlay-6);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header.basic {
+            border-left: 4px solid var(--accent);
+        }
+
+        .card-header.advanced {
+            border-left: 4px solid var(--accent-2);
+        }
+
+        .card-header h2 {
+            font-size: 1.2em;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+
+        /* Code Block */
+        .code-block {
+            position: relative;
+            background: var(--overlay-3);
+            border: 1px solid var(--overlay-6);
+            border-radius: var(--radius-2xl);
+            margin-bottom: 15px;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--overlay-4);
+            border-bottom: 1px solid var(--overlay-6);
+            border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+        }
+
+        .code-filename {
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            color: var(--muted);
+        }
+
+        .copy-btn {
+            background: var(--card);
+            color: var(--ink);
+            padding: 6px 14px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--overlay-10);
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all var(--transition-normal);
+        }
+
+        .copy-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .copy-btn.copied {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        pre {
+            padding: 15px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.88em;
+            line-height: 1.5;
+        }
+
+        code {
+            color: var(--ink);
+        }
+
+        .comment {
+            color: var(--muted);
+        }
+
+        .keyword {
+            color: var(--accent);
+        }
+
+        .string {
+            color: var(--accent-2);
+        }
+
+        .number {
+            color: var(--accent-2);
+        }
+
+        .function {
+            color: #6f42c1;
+        }
+
+        /* Full Width Card */
+        .full-card {
+            grid-column: 1 / -1;
+        }
+
+        /* Table Style */
+        .cmd-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .cmd-table th,
+        .cmd-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--overlay-6);
+        }
+
+        .cmd-table th {
+            color: var(--accent);
+            font-weight: 600;
+            background: var(--overlay-3);
+        }
+
+        .cmd-table code {
+            background: var(--overlay-6);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .cmd-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 0.85em;
+            border-top: 1px solid var(--overlay-8);
+            margin-top: 30px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: var(--radius-xl);
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.6em;
+            }
+            pre {
+                font-size: 0.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Node.js 入门速查表</h1>
+            <p>用 JavaScript 写后端 | 简单、快速、生态丰富</p>
+        </header>
+
+        <!-- Intro -->
+        <div class="intro">
+            <h2>Node.js 是什么？</h2>
+            <p>简单说：让你可以用 JavaScript 写后端程序。</p>
+            <p>以前 JavaScript 只能在浏览器里跑，有了 Node.js 后，它可以在服务器上跑了。</p>
+            <p><strong>能做什么？</strong></p>
+            <ul>
+                <li>写 API 接口（给前端提供数据）</li>
+                <li>写网站后端（处理用户请求、操作数据库）</li>
+                <li>写命令行工具（如 npm、webpack）</li>
+                <li>写实时应用（聊天室、游戏服务器）</li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Basic Module -->
+            <div class="card">
+                <div class="card-header basic">
+                    <h2>📦 内置模块</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">fs - 文件操作</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">文件读写</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment">// 引入 fs 模块（Node.js 自带的）</span>
+<span class="keyword">const</span> fs = <span class="function">require</span>(<span class="string">'fs'</span>);
+
+<span class="comment">// ========== 读文件 ==========</span>
+<span class="comment">// 同步读取（会阻塞，等读完才继续）</span>
+<span class="keyword">const</span> data = fs.<span class="function">readFileSync</span>(<span class="string">'test.txt'</span>, <span class="string">'utf8'</span>);
+console.<span class="function">log</span>(data);
+
+<span class="comment">// 异步读取（不阻塞，读完回调）</span>
+fs.<span class="function">readFile</span>(<span class="string">'test.txt'</span>, <span class="string">'utf8'</span>, (err, data) => {
+    <span class="keyword">if</span> (err) <span class="keyword">throw</span> err;
+    console.<span class="function">log</span>(data);
+});
+
+<span class="comment">// ========== 写文件 ==========</span>
+fs.<span class="function">writeFileSync</span>(<span class="string">'output.txt'</span>, <span class="string">'Hello World'</span>);
+
+<span class="comment">// 追加内容（不覆盖原文件）</span>
+fs.<span class="function">appendFileSync</span>(<span class="string">'log.txt'</span>, <span class="string">'新的一行\n'</span>);</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">path - 路径处理</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">路径拼接</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="keyword">const</span> path = <span class="function">require</span>(<span class="string">'path'</span>);
+
+<span class="comment">// 拼接路径（自动处理 / 和 \）</span>
+<span class="comment">// Windows 用 \，Mac/Linux 用 /</span>
+<span class="comment">// 用 path.join 就不用操心这个</span>
+<span class="keyword">const</span> filePath = path.<span class="function">join</span>(<span class="string">'folder'</span>, <span class="string">'subfolder'</span>, <span class="string">'file.txt'</span>);
+<span class="comment">// 结果: 'folder/subfolder/file.txt'</span>
+
+<span class="comment">// 获取当前文件所在目录</span>
+<span class="keyword">const</span> dir = __dirname;
+
+<span class="comment">// 获取文件名</span>
+path.<span class="function">basename</span>(<span class="string">'/a/b/file.txt'</span>);  <span class="comment">// 'file.txt'</span>
+
+<span class="comment">// 获取扩展名</span>
+path.<span class="function">extname</span>(<span class="string">'file.txt'</span>);  <span class="comment">// '.txt'</span></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HTTP Module -->
+            <div class="card">
+                <div class="card-header basic">
+                    <h2>🌐 创建服务器</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">http 模块 - 最基础的服务器</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">server.js</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="keyword">const</span> http = <span class="function">require</span>(<span class="string">'http'</span>);
+
+<span class="comment">// 创建服务器</span>
+<span class="keyword">const</span> server = http.<span class="function">createServer</span>((req, res) => {
+    <span class="comment">// req = 请求（用户发来的）</span>
+    <span class="comment">// res = 响应（我们要返回的）</span>
+
+    <span class="comment">// 设置响应头</span>
+    res.<span class="function">writeHead</span>(<span class="number">200</span>, { <span class="string">'Content-Type'</span>: <span class="string">'text/html'</span> });
+
+    <span class="comment">// 返回内容</span>
+    res.<span class="function">end</span>(<span class="string">'&lt;h1&gt;Hello World&lt;/h1&gt;'</span>);
+});
+
+<span class="comment">// 监听端口</span>
+server.<span class="function">listen</span>(<span class="number">3000</span>, () => {
+    console.<span class="function">log</span>(<span class="string">'服务器启动了：http://localhost:3000'</span>);
+});
+
+<span class="comment">// 命令行运行：node server.js</span>
+<span class="comment">// 然后浏览器打开 http://localhost:3000</span></code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">根据不同路径返回不同内容</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">路由示例</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="keyword">const</span> server = http.<span class="function">createServer</span>((req, res) => {
+    <span class="comment">// req.url 是用户访问的路径</span>
+    <span class="keyword">if</span> (req.url === <span class="string">'/'</span>) {
+        res.<span class="function">end</span>(<span class="string">'首页'</span>);
+    } <span class="keyword">else if</span> (req.url === <span class="string">'/about'</span>) {
+        res.<span class="function">end</span>(<span class="string">'关于我们'</span>);
+    } <span class="keyword">else if</span> (req.url === <span class="string">'/api/users'</span>) {
+        <span class="comment">// 返回 JSON 数据</span>
+        res.<span class="function">writeHead</span>(<span class="number">200</span>, { <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span> });
+        res.<span class="function">end</span>(JSON.<span class="function">stringify</span>({
+            users: [<span class="string">'张三'</span>, <span class="string">'李四'</span>]
+        }));
+    } <span class="keyword">else</span> {
+        res.<span class="function">writeHead</span>(<span class="number">404</span>);
+        res.<span class="function">end</span>(<span class="string">'页面不存在'</span>);
+    }
+});</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Express -->
+            <div class="card">
+                <div class="card-header advanced">
+                    <h2>⚡ Express 框架</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">为什么用 Express？</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">对比</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment">// 原生 http 模块：写路由很麻烦</span>
+<span class="keyword">if</span> (req.url === <span class="string">'/users'</span> && req.method === <span class="string">'GET'</span>) { ... }
+<span class="keyword">else if</span> (req.url === <span class="string">'/users'</span> && req.method === <span class="string">'POST'</span>) { ... }
+
+<span class="comment">// Express：简洁明了</span>
+app.<span class="function">get</span>(<span class="string">'/users'</span>, (req, res) => { ... });
+app.<span class="function">post</span>(<span class="string">'/users'</span>, (req, res) => { ... });
+
+<span class="comment">// 安装 Express：</span>
+<span class="comment">// npm install express</span></code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Express 基础用法</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">app.js</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="keyword">const</span> express = <span class="function">require</span>(<span class="string">'express'</span>);
+<span class="keyword">const</span> app = <span class="function">express</span>();
+
+<span class="comment">// 解析 JSON 请求体（POST 数据）</span>
+app.<span class="function">use</span>(express.<span class="function">json</span>());
+
+<span class="comment">// ========== 路由 ==========</span>
+
+<span class="comment">// GET 请求</span>
+app.<span class="function">get</span>(<span class="string">'/'</span>, (req, res) => {
+    res.<span class="function">send</span>(<span class="string">'Hello World'</span>);
+});
+
+<span class="comment">// 获取 URL 参数 /users/123</span>
+app.<span class="function">get</span>(<span class="string">'/users/:id'</span>, (req, res) => {
+    <span class="keyword">const</span> id = req.params.id;  <span class="comment">// '123'</span>
+    res.<span class="function">json</span>({ id });
+});
+
+<span class="comment">// 获取查询参数 /search?q=node</span>
+app.<span class="function">get</span>(<span class="string">'/search'</span>, (req, res) => {
+    <span class="keyword">const</span> q = req.query.q;  <span class="comment">// 'node'</span>
+    res.<span class="function">json</span>({ keyword: q });
+});
+
+<span class="comment">// POST 请求</span>
+app.<span class="function">post</span>(<span class="string">'/users'</span>, (req, res) => {
+    <span class="keyword">const</span> { name, age } = req.body;  <span class="comment">// 前端发来的数据</span>
+    res.<span class="function">json</span>({ message: <span class="string">'创建成功'</span>, name, age });
+});
+
+<span class="comment">// 启动服务器</span>
+app.<span class="function">listen</span>(<span class="number">3000</span>, () => {
+    console.<span class="function">log</span>(<span class="string">'http://localhost:3000'</span>);
+});</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Async -->
+            <div class="card">
+                <div class="card-header advanced">
+                    <h2>🔄 异步编程</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">为什么需要异步？</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">同步 vs 异步</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment">// 同步：一行一行执行，卡住就等着</span>
+<span class="comment">// 比如读大文件时，整个程序都停在那等</span>
+<span class="keyword">const</span> data = fs.<span class="function">readFileSync</span>(<span class="string">'big.file'</span>);
+console.<span class="function">log</span>(<span class="string">'这里要等读完才执行'</span>);
+
+<span class="comment">// 异步：先往下执行，读完了再通知你</span>
+fs.<span class="function">readFile</span>(<span class="string">'big.file'</span>, (err, data) => {
+    console.<span class="function">log</span>(<span class="string">'读完了'</span>);
+});
+console.<span class="function">log</span>(<span class="string">'这里不用等，先执行'</span>);
+
+<span class="comment">// Node.js 是单线程，用异步才不会卡死</span></code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">async/await - 最优雅的写法</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">异步进化史</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment">// 1. 回调函数（容易形成回调地狱）</span>
+fs.<span class="function">readFile</span>(<span class="string">'a.txt'</span>, (err, dataA) => {
+    fs.<span class="function">readFile</span>(<span class="string">'b.txt'</span>, (err, dataB) => {
+        fs.<span class="function">readFile</span>(<span class="string">'c.txt'</span>, (err, dataC) => {
+            <span class="comment">// 嵌套太深了...</span>
+        });
+    });
+});
+
+<span class="comment">// 2. Promise（稍微好点）</span>
+fs.<span class="function">promises</span>.<span class="function">readFile</span>(<span class="string">'a.txt'</span>)
+    .<span class="function">then</span>(dataA => fs.<span class="function">promises</span>.<span class="function">readFile</span>(<span class="string">'b.txt'</span>))
+    .<span class="function">then</span>(dataB => fs.<span class="function">promises</span>.<span class="function">readFile</span>(<span class="string">'c.txt'</span>))
+    .<span class="function">then</span>(dataC => console.<span class="function">log</span>(dataC));
+
+<span class="comment">// 3. async/await（推荐！像写同步一样）</span>
+<span class="keyword">async function</span> <span class="function">readFiles</span>() {
+    <span class="keyword">const</span> dataA = <span class="keyword">await</span> fs.<span class="function">promises</span>.<span class="function">readFile</span>(<span class="string">'a.txt'</span>);
+    <span class="keyword">const</span> dataB = <span class="keyword">await</span> fs.<span class="function">promises</span>.<span class="function">readFile</span>(<span class="string">'b.txt'</span>);
+    <span class="keyword">const</span> dataC = <span class="keyword">await</span> fs.<span class="function">promises</span>.<span class="function">readFile</span>(<span class="string">'c.txt'</span>);
+    console.<span class="function">log</span>(dataA, dataB, dataC);
+}
+
+<span class="comment">// async/await 处理错误</span>
+<span class="keyword">async function</span> <span class="function">safeRead</span>() {
+    <span class="keyword">try</span> {
+        <span class="keyword">const</span> data = <span class="keyword">await</span> fs.<span class="function">promises</span>.<span class="function">readFile</span>(<span class="string">'file.txt'</span>);
+        console.<span class="function">log</span>(data);
+    } <span class="keyword">catch</span> (err) {
+        console.<span class="function">log</span>(<span class="string">'读取出错:'</span>, err.message);
+    }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NPM Commands -->
+            <div class="card full-card">
+                <div class="card-header basic">
+                    <h2>📦 npm 常用命令</h2>
+                </div>
+                <div class="card-body">
+                    <table class="cmd-table">
+                        <thead>
+                            <tr>
+                                <th>命令</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>npm init</code></td>
+                                <td>初始化项目，生成 package.json</td>
+                            </tr>
+                            <tr>
+                                <td><code>npm install</code></td>
+                                <td>安装 package.json 里的所有依赖</td>
+                            </tr>
+                            <tr>
+                                <td><code>npm install 包名</code></td>
+                                <td>安装某个包（写入 dependencies）</td>
+                            </tr>
+                            <tr>
+                                <td><code>npm install -D 包名</code></td>
+                                <td>安装开发依赖（如测试工具、构建工具）</td>
+                            </tr>
+                            <tr>
+                                <td><code>npm install -g 包名</code></td>
+                                <td>全局安装（命令行工具用）</td>
+                            </tr>
+                            <tr>
+                                <td><code>npm run 脚本名</code></td>
+                                <td>运行 package.json 里定义的脚本</td>
+                            </tr>
+                            <tr>
+                                <td><code>npm uninstall 包名</code></td>
+                                <td>卸载包</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- package.json -->
+            <div class="card full-card">
+                <div class="card-header basic">
+                    <h2>📄 package.json 详解</h2>
+                </div>
+                <div class="card-body">
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-filename">package.json</span>
+                            <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                        </div>
+                        <pre><code>{
+    <span class="string">"name"</span>: <span class="string">"my-project"</span>,      <span class="comment">// 项目名称</span>
+    <span class="string">"version"</span>: <span class="string">"1.0.0"</span>,         <span class="comment">// 版本号</span>
+    <span class="string">"description"</span>: <span class="string">"项目描述"</span>,   <span class="comment">// 描述</span>
+    <span class="string">"main"</span>: <span class="string">"index.js"</span>,         <span class="comment">// 入口文件</span>
+
+    <span class="string">"scripts"</span>: {
+        <span class="comment">// npm run start 启动项目</span>
+        <span class="string">"start"</span>: <span class="string">"node index.js"</span>,
+        <span class="comment">// npm run dev 开发模式</span>
+        <span class="string">"dev"</span>: <span class="string">"nodemon index.js"</span>,
+        <span class="comment">// npm run test 测试</span>
+        <span class="string">"test"</span>: <span class="string">"jest"</span>
+    },
+
+    <span class="string">"dependencies"</span>: {
+        <span class="comment">// 生产环境需要的包</span>
+        <span class="string">"express"</span>: <span class="string">"^4.18.0"</span>
+    },
+
+    <span class="string">"devDependencies"</span>: {
+        <span class="comment">// 只在开发时需要的包</span>
+        <span class="string">"nodemon"</span>: <span class="string">"^2.0.0"</span>
+    }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Node.js 入门速查表 | 用 JavaScript 征服后端</p>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">已复制到剪贴板</div>
+
+    <script>
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function copyCode(btn) {
+            const codeBlock = btn.closest('.code-block');
+            const code = codeBlock.querySelector('code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.classList.add('copied');
+                btn.textContent = '已复制';
+                showToast();
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.textContent = '复制';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

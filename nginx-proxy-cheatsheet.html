@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nginx 反向代理速查表</title>
+    <link rel="stylesheet" href="css/design-tokens.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 20%, rgba(231, 111, 81, 0.16), transparent 45%),
+                radial-gradient(circle at 80% 0%, rgba(11, 143, 123, 0.18), transparent 50%),
+                linear-gradient(135deg, var(--paper), var(--paper-2));
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(120deg, rgba(255, 255, 255, 0.18), transparent 65%),
+                repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.02) 0 2px, transparent 2px 6px);
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 64px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--overlay-8);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.2em;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 1.1em;
+        }
+
+        /* Architecture Diagram */
+        .architecture {
+            background: var(--card);
+            border: 1px solid var(--overlay-5);
+            border-radius: var(--radius-3xl);
+            padding: 30px;
+            margin-bottom: 24px;
+            box-shadow: 0 18px 36px -28px var(--shadow);
+        }
+
+        .architecture h2 {
+            color: var(--accent);
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px 0;
+        }
+
+        .flow-node {
+            background: var(--overlay-4);
+            border: 2px solid var(--overlay-8);
+            border-radius: var(--radius-md);
+            padding: 15px 20px;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .flow-node.highlight {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--ring);
+        }
+
+        .flow-node .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .flow-node .label {
+            font-size: 0.9em;
+            color: var(--muted);
+        }
+
+        .flow-node .port {
+            font-size: 0.8em;
+            color: var(--accent-2);
+            font-family: var(--font-mono);
+            margin-top: 5px;
+        }
+
+        .flow-arrow {
+            color: var(--accent);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--overlay-5);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            box-shadow: 0 18px 36px -28px var(--shadow);
+        }
+
+        .card-header {
+            background: var(--overlay-3);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--overlay-6);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header.basic {
+            border-left: 4px solid var(--accent);
+        }
+
+        .card-header.advanced {
+            border-left: 4px solid var(--accent-2);
+        }
+
+        .card-header h2 {
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Code Block */
+        .code-block {
+            position: relative;
+            background: var(--overlay-3);
+            border: 1px solid var(--overlay-6);
+            border-radius: var(--radius-2xl);
+            margin-bottom: 15px;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: var(--overlay-4);
+            border-bottom: 1px solid var(--overlay-6);
+            border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+        }
+
+        .code-filename {
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+            color: var(--muted);
+        }
+
+        .copy-btn {
+            background: var(--card);
+            color: var(--ink);
+            padding: 6px 14px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--overlay-10);
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 8px 18px -16px var(--shadow);
+        }
+
+        .copy-btn:hover {
+            background: var(--accent);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .copy-btn.copied {
+            background: var(--accent);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        pre {
+            padding: 15px;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.88em;
+            line-height: 1.5;
+        }
+
+        code {
+            color: var(--ink);
+        }
+
+        .comment {
+            color: var(--muted);
+        }
+
+        .keyword {
+            color: var(--accent);
+        }
+
+        .string {
+            color: var(--accent-2);
+        }
+
+        .number {
+            color: var(--accent-2);
+        }
+
+        .directive {
+            color: var(--accent);
+        }
+
+        .value {
+            color: var(--accent-2);
+        }
+
+        /* Command Block */
+        .command-block {
+            background: var(--overlay-3);
+            border: 1px solid var(--overlay-6);
+            border-radius: var(--radius-xl);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .command-block code {
+            font-family: var(--font-mono);
+            color: var(--accent);
+        }
+
+        /* Info Tags */
+        .info-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .info-tag {
+            background: var(--accent-10);
+            color: var(--ink);
+            padding: 8px 15px;
+            border-radius: var(--radius-pill);
+            font-size: 0.9em;
+            border: 1px solid var(--overlay-8);
+        }
+
+        .info-tag.warn {
+            background: var(--accent-2-10);
+        }
+
+        /* Warning Section */
+        .warnings {
+            background: linear-gradient(135deg, var(--accent-2-10), rgba(231, 111, 81, 0.04));
+            border: 1px solid rgba(231, 111, 81, 0.3);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            box-shadow: 0 18px 36px -28px var(--shadow);
+        }
+
+        .warnings .card-header {
+            background: var(--accent-2-10);
+            border-bottom-color: rgba(231, 111, 81, 0.2);
+            border-left: 4px solid var(--accent-2);
+        }
+
+        .warnings .card-header h2 {
+            color: var(--accent-2);
+        }
+
+        .warning-item {
+            background: var(--overlay-3);
+            border-left: 3px solid var(--accent-2);
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+        }
+
+        .warning-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .warning-item h3 {
+            color: var(--accent-2);
+            font-size: 0.95em;
+            margin-bottom: 8px;
+        }
+
+        .warning-item p {
+            color: var(--muted);
+            font-size: 0.9em;
+        }
+
+        .warning-item code {
+            background: var(--overlay-6);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: var(--accent);
+        }
+
+        /* Full Width Card */
+        .full-card {
+            grid-column: 1 / -1;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--muted);
+            font-size: 0.85em;
+            border-top: 1px solid var(--overlay-8);
+            margin-top: 30px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.6em;
+            }
+
+            .flow-diagram {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+
+            pre {
+                font-size: 0.8em;
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--accent);
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: var(--radius-xl);
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .hint-text {
+            color: var(--muted);
+            font-size: 0.85em;
+        }
+
+        /* Table Style */
+        .cmd-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        .cmd-table th,
+        .cmd-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--overlay-6);
+        }
+
+        .cmd-table th {
+            color: var(--accent);
+            font-weight: 600;
+            background: var(--overlay-3);
+        }
+
+        .cmd-table code {
+            background: var(--overlay-6);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .cmd-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 15px;
+            background: var(--overlay-3);
+            padding: 4px;
+            border-radius: var(--radius-lg);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            font-size: 0.9em;
+            transition: all var(--transition-fast);
+        }
+
+        .tab-btn.active {
+            background: var(--card);
+            color: var(--ink);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Nginx 反向代理速查表</h1>
+            <p>高性能 Web 服务器 | 反向代理 | 负载均衡</p>
+        </header>
+
+        <!-- Architecture Diagram -->
+        <div class="architecture">
+            <h2>📡 反向代理架构</h2>
+            <div class="flow-diagram">
+                <div class="flow-node">
+                    <div class="icon">🌐</div>
+                    <div class="label">用户</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node highlight">
+                    <div class="icon">⚡</div>
+                    <div class="label">Nginx</div>
+                    <div class="port">:80/:443</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">
+                    <div class="icon">🖥️</div>
+                    <div class="label">后端服务</div>
+                    <div class="port">:3000</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Basic Config -->
+            <div class="card">
+                <div class="card-header basic">
+                    <h2>🔧 基础配置</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">📄 最简反向代理</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">nginx.conf</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment"># 什么是反向代理？</span>
+<span class="comment"># 想象你去餐厅吃饭：</span>
+<span class="comment"># - 你（用户）点菜</span>
+<span class="comment"># - 服务员（Nginx）接单，把单子给后厨</span>
+<span class="comment"># - 后厨（你的 Node.js/Python 程序）做好菜</span>
+<span class="comment"># - 服务员把菜端给你</span>
+<span class="comment"># 你全程只和服务员打交道，不知道后厨在哪、有几个厨师</span>
+<span class="comment"># 这就是反向代理：Nginx 是门面，真正的程序藏在后面</span>
+
+<span class="directive">server</span> {
+    <span class="comment"># listen: 监听哪个端口</span>
+    <span class="comment"># 80 是 HTTP 的默认端口</span>
+    <span class="comment"># 比如访问 http://baidu.com，其实是访问 http://baidu.com:80</span>
+    <span class="directive">listen</span> <span class="number">80</span>;
+
+    <span class="comment"># server_name: 这个配置对哪个域名生效</span>
+    <span class="comment"># 一台服务器可以托管多个网站，靠域名区分</span>
+    <span class="directive">server_name</span> <span class="string">example.com</span>;
+
+    <span class="comment"># location: 匹配 URL 路径</span>
+    <span class="comment"># / 表示匹配所有路径</span>
+    <span class="directive">location</span> <span class="string">/</span> {
+        <span class="comment"># proxy_pass: 把请求转发给谁</span>
+        <span class="comment"># 这里转发给本机的 3000 端口</span>
+        <span class="comment"># 你的 Node.js/Python 程序应该监听 3000 端口</span>
+        <span class="directive">proxy_pass</span> <span class="string">http://localhost:3000</span>;
+    }
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">✅ 完整配置 (推荐)</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">nginx.conf</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="directive">server</span> {
+    <span class="directive">listen</span> <span class="number">80</span>;
+    <span class="directive">server_name</span> <span class="string">example.com</span>;
+
+    <span class="directive">location</span> <span class="string">/</span> {
+        <span class="directive">proxy_pass</span> <span class="string">http://localhost:3000</span>;
+
+        <span class="comment"># ===== 为什么要设置这些 header？=====</span>
+        <span class="comment">#</span>
+        <span class="comment"># 问题：你的程序想获取用户的 IP 地址</span>
+        <span class="comment"># 但是！请求是 Nginx 转发的，程序只能看到 127.0.0.1</span>
+        <span class="comment"># 解决：让 Nginx 把真实 IP 放到请求头里传过去</span>
+
+        <span class="comment"># 请求的域名是什么</span>
+        <span class="comment"># 比如用户访问 www.example.com，后端需要知道是 www 还是其他</span>
+        <span class="directive">proxy_set_header</span> <span class="string">Host $host</span>;
+
+        <span class="comment"># 用户的真实 IP</span>
+        <span class="comment"># 用于：限制每个 IP 的请求次数、判断用户地区、记录日志</span>
+        <span class="directive">proxy_set_header</span> <span class="string">X-Real-IP $remote_addr</span>;
+
+        <span class="comment"># 经过哪些代理到达后端</span>
+        <span class="comment"># 如果有多层代理，这个头会记录完整路径</span>
+        <span class="directive">proxy_set_header</span> <span class="string">X-Forwarded-For $proxy_add_x_forwarded_for</span>;
+
+        <span class="comment"># 用户用的是 http 还是 https</span>
+        <span class="comment"># 后端生成链接时需要知道</span>
+        <span class="directive">proxy_set_header</span> <span class="string">X-Forwarded-Proto $scheme</span>;
+
+        <span class="comment"># ===== 超时设置 =====</span>
+        <span class="comment">#</span>
+        <span class="comment"># 如果后端程序卡住了，Nginx 不能一直等</span>
+        <span class="comment"># 超过设置的时间就报错返回给用户</span>
+
+        <span class="comment"># 连接后端的超时时间</span>
+        <span class="comment"># 后端服务器挂了，等 60 秒后报 502 错误</span>
+        <span class="directive">proxy_connect_timeout</span> <span class="number">60s</span>;
+
+        <span class="comment"># 等后端响应的超时时间</span>
+        <span class="comment"># 后端处理太慢，等 60 秒后报 504 错误</span>
+        <span class="comment"># 如果你有很慢的接口（比如导出大数据），可以调大这个值</span>
+        <span class="directive">proxy_read_timeout</span> <span class="number">60s</span>;
+
+        <span class="comment"># 发送数据给后端的超时</span>
+        <span class="comment"># 上传大文件时可能需要调大</span>
+        <span class="directive">proxy_send_timeout</span> <span class="number">60s</span>;
+    }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Config -->
+            <div class="card">
+                <div class="card-header advanced">
+                    <h2>🚀 进阶配置</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">🔐 HTTPS / SSL</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">nginx.conf</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment"># 什么是 HTTPS？</span>
+<span class="comment"># HTTP 是明文传输，别人可以偷看你传了什么</span>
+<span class="comment"># HTTPS 给数据加了密，别人只能看到乱码</span>
+<span class="comment"># 现在的网站基本都用 HTTPS，否则浏览器会报警</span>
+
+<span class="directive">server</span> {
+    <span class="comment"># 443 是 HTTPS 的默认端口</span>
+    <span class="comment"># ssl 表示启用加密</span>
+    <span class="comment"># http2 是新一代 HTTP 协议，更快</span>
+    <span class="directive">listen</span> <span class="number">443</span> ssl http2;
+    <span class="directive">server_name</span> <span class="string">example.com</span>;
+
+    <span class="comment"># SSL 证书：证明"我是正牌的 example.com"</span>
+    <span class="comment"># 就像身份证证明你是你</span>
+    <span class="comment"># 可以免费申请（Let's Encrypt）或购买</span>
+    <span class="directive">ssl_certificate</span> <span class="string">/etc/nginx/ssl/cert.pem</span>;
+
+    <span class="comment"># 私钥：配合证书使用的密钥</span>
+    <span class="comment"># 千万不能泄露！泄露了 HTTPS 就白装了</span>
+    <span class="directive">ssl_certificate_key</span> <span class="string">/etc/nginx/ssl/key.pem</span>;
+
+    <span class="comment"># 使用哪些加密方式</span>
+    <span class="comment"># TLSv1.2 和 1.3 是目前安全的版本</span>
+    <span class="directive">ssl_protocols</span> <span class="string">TLSv1.2 TLSv1.3</span>;
+
+    <span class="directive">location</span> <span class="string">/</span> {
+        <span class="directive">proxy_pass</span> <span class="string">http://localhost:3000</span>;
+    }
+}
+
+<span class="comment"># 强制跳转 HTTPS</span>
+<span class="comment"># 用户输入 example.com（没写 https）</span>
+<span class="comment"># 自动跳转到 https://example.com</span>
+<span class="directive">server</span> {
+    <span class="directive">listen</span> <span class="number">80</span>;
+    <span class="directive">server_name</span> <span class="string">example.com</span>;
+    <span class="comment"># 301 = 永久跳转，浏览器会记住</span>
+    <span class="directive">return</span> <span class="number">301</span> <span class="string">https://$server_name$request_uri</span>;
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">🔌 WebSocket 支持</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">nginx.conf</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment"># 什么是 WebSocket？</span>
+<span class="comment"># 普通的 HTTP：客户端问，服务器答，完事</span>
+<span class="comment"># WebSocket：建立一条持久通道，双方随时可以发消息</span>
+<span class="comment"># 用途：聊天室、实时通知、股票行情、在线游戏</span>
+
+<span class="directive">location</span> <span class="string">/ws</span> {
+    <span class="directive">proxy_pass</span> <span class="string">http://localhost:3000</span>;
+
+    <span class="comment"># 必须加这三行，否则 WebSocket 握手会失败</span>
+
+    <span class="comment"># WebSocket 需要用 HTTP/1.1</span>
+    <span class="directive">proxy_http_version</span> <span class="number">1.1</span>;
+
+    <span class="comment"># 这两个头告诉服务器："我要升级到 WebSocket"</span>
+    <span class="directive">proxy_set_header</span> <span class="string">Upgrade $http_upgrade</span>;
+    <span class="directive">proxy_set_header</span> <span class="string">Connection "upgrade"</span>;
+
+    <span class="comment"># WebSocket 可能长时间没消息</span>
+    <span class="comment"># 默认 60 秒没数据就断开，这里改成 1 小时</span>
+    <span class="directive">proxy_read_timeout</span> <span class="number">3600s</span>;
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Load Balancing -->
+            <div class="card">
+                <div class="card-header basic">
+                    <h2>⚖️ 负载均衡</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">📊 多服务器分发</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">nginx.conf</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment"># 什么是负载均衡？</span>
+<span class="comment"># 想象一个餐厅：</span>
+<span class="comment"># - 只有一个厨师：忙不过来，客人等很久</span>
+<span class="comment"># - 有三个厨师：Nginx 把订单分给他们，谁闲着就给谁</span>
+<span class="comment"># - 一个厨师病了：另外两个顶上，餐厅继续营业</span>
+<span class="comment"># 负载均衡就是把流量分摊到多台服务器</span>
+
+<span class="comment"># upstream 定义一组后端服务器</span>
+<span class="directive">upstream</span> <span class="string">backend</span> {
+    <span class="comment"># 列出所有后端服务器的地址</span>
+    <span class="directive">server</span> <span class="string">192.168.1.10:3000</span>;
+    <span class="directive">server</span> <span class="string">192.168.1.11:3000</span>;
+
+    <span class="comment"># backup = 备胎</span>
+    <span class="comment"># 主服务器都挂了才启用这台</span>
+    <span class="directive">server</span> <span class="string">192.168.1.12:3000</span> backup;
+
+    <span class="comment"># ========== 几种分配策略 ==========</span>
+
+    <span class="comment"># 1. 轮询（默认）：第1个请求给A，第2个给B，循环</span>
+    <span class="comment"># 适合：服务器配置相同的情况</span>
+
+    <span class="comment"># 2. 权重：配置高的服务器多分配一些</span>
+    <span class="comment"># server 192.168.1.10:3000 weight=3;  # 3/4 的请求给它</span>
+    <span class="comment"># server 192.168.1.11:3000 weight=1;  # 1/4 的请求给它</span>
+
+    <span class="comment"># 3. IP 哈希：同一个用户的请求总是给同一台服务器</span>
+    <span class="comment"># 为什么需要？如果登录信息存在服务器内存里</span>
+    <span class="comment"># 用户请求跑到另一台服务器就没登录状态了</span>
+    <span class="comment"># ip_hash;</span>
+
+    <span class="comment"># 4. 最少连接：给当前最空闲的服务器</span>
+    <span class="comment"># 适合：有些请求很快，有些很慢的场景</span>
+    <span class="comment"># least_conn;</span>
+}
+
+<span class="directive">server</span> {
+    <span class="directive">listen</span> <span class="number">80</span>;
+    <span class="directive">location</span> <span class="string">/</span> {
+        <span class="comment"># 这里写 upstream 的名字，不是具体 IP</span>
+        <span class="directive">proxy_pass</span> <span class="string">http://backend</span>;
+    }
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">⚙️ 负载均衡策略</div>
+                        <div class="info-tags">
+                            <span class="info-tag">轮询 (默认)</span>
+                            <span class="info-tag">weight=3 权重</span>
+                            <span class="info-tag">ip_hash</span>
+                            <span class="info-tag">least_conn</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi Path -->
+            <div class="card">
+                <div class="card-header advanced">
+                    <h2>🔀 多路径代理</h2>
+                </div>
+                <div class="card-body">
+                    <div class="section">
+                        <div class="section-title">📍 不同路径转发到不同服务</div>
+                        <div class="code-block">
+                            <div class="code-header">
+                                <span class="code-filename">nginx.conf</span>
+                                <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                            </div>
+                            <pre><code><span class="comment"># 一个网站通常由多个部分组成：</span>
+<span class="comment"># - API 接口（Node.js 写的，跑在 3000 端口）</span>
+<span class="comment"># - 前端页面（React/Vue，跑在 8080 端口）</span>
+<span class="comment"># - 静态资源（图片、CSS、JS，直接读文件）</span>
+<span class="comment"># Nginx 可以根据 URL 路径把它们分流到不同的地方</span>
+
+<span class="directive">server</span> {
+    <span class="directive">listen</span> <span class="number">80</span>;
+    <span class="directive">server_name</span> <span class="string">example.com</span>;
+
+    <span class="comment"># ========== API 请求转给后端程序 ==========</span>
+    <span class="comment"># 用户访问 /api/user → 转发给 Node.js</span>
+    <span class="comment"># 注意末尾的 / 很重要！</span>
+    <span class="comment"># 有 / ：/api/user 变成 /user（去掉前缀）</span>
+    <span class="comment"># 没 /：/api/user 还是 /api/user（保留原样）</span>
+    <span class="directive">location</span> <span class="string">/api/</span> {
+        <span class="directive">proxy_pass</span> <span class="string">http://localhost:3000/</span>;
+    }
+
+    <span class="comment"># ========== 静态文件直接读取 ==========</span>
+    <span class="comment"># 为什么不经过后端？因为 Nginx 读文件更快</span>
+    <span class="comment"># alias 和 root 的区别：</span>
+    <span class="comment"># alias：/static/logo.png → /var/www/static/logo.png</span>
+    <span class="comment"># root：/static/logo.png → /var/www/static/static/logo.png</span>
+    <span class="directive">location</span> <span class="string">/static/</span> {
+        <span class="directive">alias</span> <span class="string">/var/www/static/</span>;
+        <span class="comment"># 浏览器缓存 30 天，不用每次都请求</span>
+        <span class="directive">expires</span> <span class="number">30d</span>;
+    }
+
+    <span class="comment"># ========== 其他请求给前端 ==========</span>
+    <span class="comment"># React/Vue 是单页应用，所有路由都返回 index.html</span>
+    <span class="directive">location</span> <span class="string">/</span> {
+        <span class="directive">proxy_pass</span> <span class="string">http://localhost:8080</span>;
+    }
+
+    <span class="comment"># ========== 安全：禁止访问隐藏文件 ==========</span>
+    <span class="comment"># 防止别人下载你的 .git 或 .env 文件</span>
+    <span class="directive">location</span> <span class="string">~ /\. </span> {
+        <span class="directive">deny</span> <span class="string">all</span>;
+    }
+}</code></pre>
+    }
+
+    <span class="comment"># ===============================================</span>
+    <span class="comment"># 前端 SPA 应用（React/Vue）</span>
+    <span class="comment"># ===============================================</span>
+    <span class="comment"># SPA 特点：所有路由都返回 index.html，由前端 JS 处理路由</span>
+    <span class="comment"># try_files: 尝试按顺序查找文件</span>
+    <span class="comment"># - $uri: 请求的文件路径</span>
+    <span class="comment"># - /index.html: 都找不到则返回这个</span>
+    <span class="comment"># 这样 /user/profile 刷新页面也不会 404</span>
+    <span class="directive">location</span> <span class="string">/</span> {
+        <span class="directive">proxy_pass</span> <span class="string">http://localhost:8080</span>;
+        <span class="comment"># 或者如果 Nginx 直接托管静态文件：</span>
+        <span class="comment"># root /var/www/html;</span>
+        <span class="comment"># try_files $uri $uri/ /index.html;</span>
+    }
+
+    <span class="comment"># ===============================================</span>
+    <span class="comment"># 禁止访问敏感文件</span>
+    <span class="comment"># ===============================================</span>
+    <span class="directive">location</span> <span class="string">~ /\. </span> {
+        <span class="comment"># deny all: 拒绝所有请求</span>
+        <span class="comment"># 防止访问 .git、.env 等隐藏文件</span>
+        <span class="directive">deny</span> <span class="string">all</span>;
+    }
+}</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Common Commands - Full Width -->
+            <div class="card full-card">
+                <div class="card-header basic">
+                    <h2>💻 常用命令</h2>
+                </div>
+                <div class="card-body">
+                    <table class="cmd-table">
+                        <thead>
+                            <tr>
+                                <th>命令</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>nginx -t</code></td>
+                                <td>测试配置文件语法</td>
+                            </tr>
+                            <tr>
+                                <td><code>nginx -s reload</code></td>
+                                <td>重载配置（不中断服务）</td>
+                            </tr>
+                            <tr>
+                                <td><code>nginx -s stop</code></td>
+                                <td>快速停止</td>
+                            </tr>
+                            <tr>
+                                <td><code>nginx -s quit</code></td>
+                                <td>优雅停止（处理完当前请求）</td>
+                            </tr>
+                            <tr>
+                                <td><code>systemctl status nginx</code></td>
+                                <td>查看服务状态</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="card warnings">
+            <div class="card-header">
+                <h2>⚠️ 常见问题排查</h2>
+            </div>
+            <div class="card-body">
+                <div class="warning-item">
+                    <h3>🔍 502 Bad Gateway</h3>
+                    <p>后端服务未启动或端口错误。检查后端服务状态，确认 <code>proxy_pass</code> 地址正确。</p>
+                </div>
+                <div class="warning-item">
+                    <h3>⏱️ 504 Gateway Timeout</h3>
+                    <p>后端响应超时。增加 <code>proxy_read_timeout</code> 值，或优化后端处理速度。</p>
+                </div>
+                <div class="warning-item">
+                    <h3>🚫 连接被拒绝</h3>
+                    <p>端口或防火墙问题。检查 <code>listen</code> 端口，确认防火墙已放行。</p>
+                </div>
+                <div class="warning-item">
+                    <h3>📂 静态文件 403</h3>
+                    <p>权限不足。检查文件权限 <code>chmod</code> 和所有者 <code>chown</code>。</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Nginx 反向代理速查表 | 高性能 Web 服务器 ⚡</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">已复制到剪贴板</div>
+
+    <script>
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function copyCode(btn) {
+            const codeBlock = btn.closest('.code-block');
+            const code = codeBlock.querySelector('code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.classList.add('copied');
+                btn.innerHTML = '已复制';
+                showToast();
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '复制';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
