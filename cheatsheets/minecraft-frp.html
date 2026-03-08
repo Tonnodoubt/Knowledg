@@ -74,6 +74,23 @@
             font-size: 1.1em;
         }
 
+        header .project-link {
+            margin-top: 8px;
+            font-size: 0.95em;
+            color: var(--muted);
+        }
+
+        header .project-link a {
+            color: var(--accent);
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(11, 143, 123, 0.45);
+        }
+
+        header .project-link a:hover {
+            color: var(--accent-2);
+            border-bottom-color: var(--accent-2);
+        }
+
         /* Architecture Diagram */
         .architecture {
             background: var(--card);
@@ -445,6 +462,7 @@
         <header>
             <h1>Minecraft FRP 内网穿透速查表</h1>
             <p>阿里云版 | 让好友通过公网 IP 连接你的本地 MC 服务器</p>
+            <p class="project-link">FRP 项目地址：<a href="https://github.com/fatedier/frp" target="_blank" rel="noopener">https://github.com/fatedier/frp</a></p>
         </header>
 
         <!-- Architecture Diagram -->

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledg - 互动学习平台</title>
+  <link rel="stylesheet" href="./shared/css/design-tokens.css">
+  <link rel="stylesheet" href="./shared/css/dark_mode.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0f0f0f;
+      --bg-secondary: #1a1a2e;
+      --bg-card: #16213e;
+      --text-primary: #e0e0e0;
+      --text-secondary: #a0a0a0;
+      --accent-ai: #7c3aed;
+      --accent-network: #06b6d4;
+      --accent-cheatsheet: #f59e0b;
+      --border-color: #2a2a4a;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      text-align: center;
+      padding: 4rem 0;
+    }
+
+    header h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header p {
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+    }
+
+    .section {
+      margin-bottom: 3rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title .icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .card.ai:hover { border-color: var(--accent-ai); }
+    .card.network:hover { border-color: var(--accent-network); }
+    .card.cheatsheet:hover { border-color: var(--accent-cheatsheet); }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      font-weight: 500;
+    }
+
+    .card-tag.ai { background: rgba(124, 58, 237, 0.2); color: var(--accent-ai); }
+    .card-tag.network { background: rgba(6, 182, 212, 0.2); color: var(--accent-network); }
+    .card-tag.cheatsheet { background: rgba(245, 158, 11, 0.2); color: var(--accent-cheatsheet); }
+
+    .card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 2rem; }
+      .cards { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Knowledg</h1>
+      <p>通过互动的方式学习知识</p>
+    </header>
+
+    <section class="section">
+      <h2 class="section-title">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z"/>
+          <path d="M6 10a6 6 0 0 0 12 0"/>
+          <path d="M12 14v8"/>
+          <path d="M8 22h8"/>
+        </svg>
+        AI / 深度学习
+      </h2>
+      <div class="cards">
+        <a href="./ai/transformer.html" class="card ai">
+          <span class="card-tag ai">互动演示</span>
+          <h3>Transformer Encoder</h3>
+          <p>可视化理解 Transformer 编码器的完整流程：分词、Embedding、位置编码、自注意力、前馈网络</p>
+        </a>
+        <a href="./ai/micrograd.html" class="card ai">
+          <span class="card-tag ai">互动演示</span>
+          <h3>Micrograd 自动微分</h3>
+          <p>理解神经网络训练的核心：计算图、前向传播、反向传播、梯度下降</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="2" width="20" height="8" rx="2"/>
+          <rect x="2" y="14" width="20" height="8" rx="2"/>
+          <line x1="6" y1="6" x2="6" y2="6"/>
+          <line x1="6" y1="18" x2="6" y2="18"/>
+        </svg>
+        网络 / 协议
+      </h2>
+      <div class="cards">
+        <a href="./networking/protocols.html" class="card network">
+          <span class="card-tag network">互动演示</span>
+          <h3>网络协议栈 CyberStack</h3>
+          <p>穿越网络协议栈，理解数据从应用到物理层的封装与传输过程</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        速查表
+      </h2>
+      <div class="cards">
+        <a href="./cheatsheets/nodejs.html" class="card cheatsheet">
+          <span class="card-tag cheatsheet">速查</span>
+          <h3>Node.js 速查表</h3>
+          <p>Node.js 常用 API 和代码片段</p>
+        </a>
+        <a href="./cheatsheets/nginx-proxy.html" class="card cheatsheet">
+          <span class="card-tag cheatsheet">速查</span>
+          <h3>Nginx 代理配置</h3>
+          <p>Nginx 反向代理常用配置模板</p>
+        </a>
+        <a href="./cheatsheets/minecraft-frp.html" class="card cheatsheet">
+          <span class="card-tag cheatsheet">速查</span>
+          <h3>Minecraft FRP</h3>
+          <p>使用 FRP 搭建 Minecraft 服务器</p>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <p>持续更新中...</p>
+    </footer>
+  </div>
+</body>
+</html>
